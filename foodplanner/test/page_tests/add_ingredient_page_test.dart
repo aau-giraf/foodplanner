@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
+<<<<<<< HEAD
+=======
+import 'package:foodplanner/components/settingsWidget.dart';
+>>>>>>> 60d9828 (less vibecase and some initial routing fix)
 import 'package:foodplanner/models/ingredient.dart';
-import 'package:foodplanner/pages/add_ingredient_page.dart';
+import 'package:foodplanner/pages/addIngredientPage.dart';
 import 'package:foodplanner/pages/create_ingredient_page.dart';
 import 'package:foodplanner/services/ingredient_services.dart';
 import 'package:http/http.dart' as http;
