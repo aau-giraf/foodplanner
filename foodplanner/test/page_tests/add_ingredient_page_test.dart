@@ -4,7 +4,7 @@ import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/settingsWidget.dart';
 import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/pages/addIngredientPage.dart';
-import 'package:foodplanner/pages/create_ingredient_page.dart';
+import 'package:foodplanner/pages/createIngredientPage.dart';
 import 'package:foodplanner/services/ingredient_services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mockito/annotations.dart';

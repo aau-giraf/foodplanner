@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foodplanner/components/button.dart';
 import 'package:foodplanner/models/ingredient.dart';
-import 'package:foodplanner/pages/create_ingredient_page.dart';
+import 'package:foodplanner/pages/createIngredientPage.dart';
 
 void main() {
   group('CreateIngredientPage tests', () {
