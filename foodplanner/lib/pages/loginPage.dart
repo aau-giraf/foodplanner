@@ -16,6 +16,7 @@ import 'package:foodplanner/pages/createPupilPage.dart';
 import 'package:foodplanner/pages/landingPageGuardian.dart';
 import 'package:foodplanner/pages/landingPageTeacher.dart';
 
+
 //test push
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -151,129 +152,83 @@ class LoginPageState extends State<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context){
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
-        title: Text(
-          'Egebakkeskolen\nFoodplanner',
-          style: AppTextStyles.title,
-          textAlign: TextAlign.center,
-        ),
-      ),
-       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+      body: Center(
         child: Column(
           children: [
-            const SizedBox(height: 35),
-            Image(
-              image: AssetImage('assets/images/logo.png'),
-              height: 160,
+            Container(
+              child: Image(image: AssetImage('assets/images/logo.png'))
             ),
-            const SizedBox(height: 35),
-            Column(
-              children: [
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+
+            Container(
+              child: const Text('Egebakken')
+            ),
+
+            Container(
+              child: const Text('GIRAF')
+            ),
+            
+            Container(
+              width: 754.0,
+              height: 433.61,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: Color(0xffF5F5F5)
+              ),
+              child: Column(
+                children:[
+                  Container(
+                    padding: EdgeInsets.all(37.72),
+                    child: Text('Log ind'),
                   ),
-                  color: AppColors.background,
-                  surfaceTintColor: AppColors.background,
-                  elevation: 3,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 15),
-                      Text(
-                        'Log ind',
-                        style: AppTextStyles.headline3.copyWith(fontSize: 22),
-                      ),
-                      const SizedBox(height: 30),
-                      Text(
-                        'Email',
-                        style: AppTextStyles.headline4.copyWith(fontSize: 18),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: CustomTextField(
-                            hintText: "Email",
-                            controller: usernameController,
-                            errorText: emailError),
-                      ),
-                      const SizedBox(height: 50),
-                      Text(
-                        'Adgangskode',
-                        style: AppTextStyles.headline4.copyWith(fontSize: 18),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: CustomTextField(
-                            hintText: "Adgangskode",
-                            obscureText: true,
-                            controller: passwordController,
-                            errorText: passwordError),
-                      ),
-                      const SizedBox(height: 25),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Flexible(
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) =>
-                                            ForgotPasswordPage()),
-                                  );
-                                },
-                                child: Text(
-                                  "Glemt adgangskode?",
-                                  style: AppTextStyles.standard.copyWith(
-                                    color: AppColors.secondary,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: AppColors.secondary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+
+                  // Mangler korrekt padding for text fields
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // Mangler det der ligge ikon for den mand der
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12) 
                         ),
+                        hintText: 'Brugernavn'
                       ),
-                      const SizedBox(height: 25),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 30),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Expanded(
-                      child: CustomButton(
-                        onTab: () => directSignUpPage(context),
-                        text: 'Opret',
-                        backgroundColor: AppColors.secondary,
+                  
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // skal lige have det der låseikon ind et sted her
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)
+                        ),
+                        hintText: 'Kodeord'
                       ),
                     ),
-                    SizedBox(width: 15),
-                    Expanded(
-                      child: CustomButton(
-                        text: "Login",
-                        // if I am not entirely mistaken, this is where the log in function is called, meaning routing should be changed here
-                        onTab: () => signUserIn(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+                  ),
+                ]
+              ),
+            )
+          ]
+        )
+      )
     );
   }
+  /*@override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SizedBox.square(
+          dimension: 200,
+          child: Text("Log Ind"))      
+      )
+    );
+  }*/
 }

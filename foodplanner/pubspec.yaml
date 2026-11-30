@@ -58,6 +58,14 @@ dev_dependencies:
 flutter:
     uses-material-design: true
     assets:
+<<<<<<< HEAD
         - assets/images/logo.png
         - assets/images/739249.png
+=======
+        - assets/images/
+>>>>>>> c3916de (First initial push of updated login page)
         - .env
+    fonts:
+        - family: Lexend
+        - fonts:
+            - asset: foodplanner/fonts/Lexend-VariableFont_wght.ttf
