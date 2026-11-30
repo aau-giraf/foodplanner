@@ -38,7 +38,6 @@ class UserService {
         headers: <String, String>{
           'Authorization': 'Bearer $jwtToken',
         });
-    print(response.body);
     if (response.statusCode == 200) {
       final Map<String, dynamic> json = jsonDecode(response.body);
       final filteredJson = {

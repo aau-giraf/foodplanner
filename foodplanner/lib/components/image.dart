@@ -8,7 +8,7 @@ class FoodImage extends StatelessWidget {
   final double width;
   final double height;
   final double borderRadius;
-  final imageUrl = 'https://cdn-icons-png.flaticon.com/512/739/739249.png';
+  final imageUrl = 'assets/images/739249.png';
 
   const FoodImage({super.key,
     required this.foodImageId,
@@ -34,7 +34,7 @@ class FoodImage extends StatelessWidget {
           } else {
             return ClipRRect(
               borderRadius: BorderRadius.circular(borderRadius),
-              child: Image.network(
+              child: Image.asset(
                 imageUrl,
                 width: width,
                 height: height,
@@ -54,24 +54,24 @@ class FoodImage extends StatelessWidget {
     var imagesApi = ImagesApi(apiClient);
 
     if (foodImageId == null) {
-      return NetworkImage(imageUrl);
+      return AssetImage(imageUrl);
     }
 
     try {
       final tempImageUrl = await imagesApi.apiImagesGetImageLinkIdGet(foodImageId!);
 
       if (tempImageUrl == null || tempImageUrl.isEmpty){
-        return NetworkImage(imageUrl);
+        return AssetImage(imageUrl);
       }
 
-      final response = await http.get(Uri.parse(tempImageUrl!));
+      final response = await http.get(Uri.parse(tempImageUrl));
       if (response.statusCode == 200) {
         return NetworkImage(tempImageUrl);
       } else {
-        return NetworkImage(imageUrl);
+        return AssetImage(imageUrl);
       }
     } catch (e) {
-      return NetworkImage(imageUrl);
+      return AssetImage(imageUrl);
     }
   }
 }

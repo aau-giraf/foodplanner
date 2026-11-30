@@ -55,7 +55,7 @@ class PupilService {
   Future<List<Pupil>> fetchPupilsByParent() async {
     final jwtToken = await AuthProvider().retrieveToken();
     final response = await http.get(
-      Uri.parse('$apiUrl/api/Childrens/GetChildrenByParentId'),
+      Uri.parse('$apiUrl/api/Children/GetChildrenByParentId'),
       headers: <String, String>{
         'Authorization': 'Bearer $jwtToken',
       },
@@ -139,7 +139,7 @@ class PupilService {
   Future<Pupil> getByPupilId(int id) async {
     final jwtToken = await AuthProvider().retrieveToken();
     final response = await http.get(
-        Uri.parse('$apiUrl/api/Childrens/GetChildFromChildId/$id'),
+        Uri.parse('$apiUrl/api/Children/GetChildFromChildId/$id'),
         headers: <String, String>{
           'Authorization': 'Bearer $jwtToken',
         });

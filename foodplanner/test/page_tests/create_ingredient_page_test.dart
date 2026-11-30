@@ -4,6 +4,15 @@ import 'package:foodplanner/components/button.dart';
 import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/pages/create_ingredient_page.dart';
 
+Finder ingredientNameFieldFinder() {
+  return find.byWidgetPredicate(
+    (widget) => 
+        widget is TextField && 
+        widget.decoration?.hintText == 'Ingrediens navn...',
+  );
+}
+
+
 void main() {
   group('CreateIngredientPage tests', () {
     testWidgets('CreateIngredientPage has the expected texts, as well as a button and textfield', (WidgetTester tester) async {
@@ -13,11 +22,8 @@ void main() {
       await tester.pumpAndSettle();
       
       expect(find.text('Tilbage'), findsOneWidget);
-      
-      expect(find.text('Tilføj madvare'), findsOneWidget);
-  
-      expect(find.byType(TextField), findsOneWidget);
-
+      expect(find.text('Tilføj ingrediens'), findsOneWidget);
+      expect(ingredientNameFieldFinder(), findsOneWidget);
       expect(find.byType(CustomButton), findsOneWidget);
     });
 
@@ -26,7 +32,7 @@ void main() {
         MaterialApp(home: CreateIngredientPage())
       );
 
-      await tester.enterText(find.byType(TextField), 'Banan');
+      await tester.enterText(ingredientNameFieldFinder(), 'Banan');
       expect(find.text('Banan'), findsOneWidget);
     });
 
@@ -40,7 +46,7 @@ void main() {
         MaterialApp(home: CreateIngredientPage(),
       ));
 
-      await tester.enterText(find.byType(TextField), 'Banan');
+      await tester.enterText(ingredientNameFieldFinder(), 'Banan');
       await tester.pumpAndSettle();
 
       await tester.tap(find.byType(CustomButton));

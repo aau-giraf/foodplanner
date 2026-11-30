@@ -42,7 +42,7 @@ class MealService {
     try {
       final jwtToken = await AuthProvider().retrieveToken();
       final response = await http.get(
-        Uri.parse('$apiUrl/api/Meals/TeacherGetUserMeals?date=$date&id=$id'),
+        Uri.parse('$apiUrl/api/Meals/TeacherGetUserMeals/$date/$date/$id'),
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',
           'Authorization': 'Bearer $jwtToken',

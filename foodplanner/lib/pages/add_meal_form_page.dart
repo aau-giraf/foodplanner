@@ -70,32 +70,23 @@ class _MealFormPageState extends State<MealFormPage> {
     selectedIngredientsIds = retrieveSelectedIngredients();
   }
 
-  Future<void> _showImageDialog() async {
-   
-    await showCupertinoDialog(
-      context: context,
-      builder: (BuildContext context) => CupertinoAlertDialog(
-        title: const Text('Vil du tilføje et billede af madpakken?'),
-        actions: <CupertinoDialogAction>[
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () async {
-              Navigator.pop(context);
-              await _pickAndUploadImage();
-            },
-            child: const Text('Ja'),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: const Text('Nej'),
-          ),
-        ],
-      ),
-    );
-    
+  Future<bool> _showImageDialog() async {
+   return await showCupertinoDialog<bool>(
+    context: context, 
+    builder: (dialogContext) => CupertinoAlertDialog(
+      title: const Text('Vil du tilføje et billede af madpakken?'),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Ja'),
+        ),
+        CupertinoDialogAction(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Nej'),
+        ),
+      ],
+    ),
+    ) ?? false;
   }
 
   Future<void> _pickAndUploadImage() async {
@@ -600,6 +591,14 @@ class _MealFormPageState extends State<MealFormPage> {
               child: CustomButton(
                 onTab: () async {
                   await createMealWithIngredients();
+                  final addImage = await _showImageDialog();
+                  if (!mounted) return;
+
+                  if (addImage) {
+                    await _pickAndUploadImage();
+                  }
+                  if (!mounted) return;
+
                   Navigator.pop(context);
                 },
                 text: 'Opret madpakke',
