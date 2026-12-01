@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/button.dart';
-import 'package:foodplanner/components/custom_checkbox.dart';
 import 'package:foodplanner/components/image.dart';
 import 'package:foodplanner/components/loading_animation.dart';
 import 'package:foodplanner/components/search_field.dart';
-import 'package:foodplanner/components/settings_widget.dart';
 import 'package:foodplanner/config/colors.dart';
 import 'package:foodplanner/config/text_styles.dart';
 import 'package:foodplanner/models/ingredient.dart';
@@ -47,18 +45,17 @@ class _AddIngredientPageState extends State<AddIngredientPage> {
   bool _isLoading = true;
   String? _error;
 
-  final ingredientServices = IngredientServices(
-    apiUrl: ApiConfig.baseUrl,
-  );
+  late final IngredientServices ingredientServices;
 
 
   @override
   void initState() {
     super.initState();
+    ingredientServices = widget.ingredientServices ?? IngredientServices(apiUrl: ApiConfig.baseUrl);
+    authProvider = widget.authProvider ?? AuthProvider();
+
+
     client = http.Client();
-
-    authProvider =  AuthProvider();
-
     // Load all ingrediens that should be displayed
     _getIngredients();
   }
@@ -294,15 +291,12 @@ class _AddIngredientPageState extends State<AddIngredientPage> {
                           if (_filteredIngredients.isEmpty)
                             _buildEmptyState()
                           else
-                           SizedBox(
-            height: 600, 
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: _filteredIngredients.length,
-              itemBuilder: (context, index) {
-                return _buildIngredientCard(_filteredIngredients[index]);
-              })),
-              
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: _filteredIngredients
+                                .map(_buildIngredientCard)
+                                .toList(),
+                              ),
                         ],
                       ),
                     ),
@@ -464,7 +458,7 @@ class _AddIngredientPageState extends State<AddIngredientPage> {
             },
             child: Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 color: isSelected ? AppColors.primary : Colors.white,
                 borderRadius: BorderRadius.circular(24),
@@ -474,25 +468,28 @@ class _AddIngredientPageState extends State<AddIngredientPage> {
                   ingredient['foodImageId'] != null
                       ? FoodImage(
                           foodImageId: ingredient['foodImageId'],
-                          width: 40,
-                          height: 40,
+                          width: 32,
+                          height: 32,
                           borderRadius: 8.0,
                         )
                       : Icon(
                           Icons.image_outlined,
-                          size: 40,
+                          size: 32,
                           color: AppColors.secondary,
                         ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       ingredient['name'],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bigText.copyWith(
                         color: isSelected ? Colors.white : Colors.black,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+                  
 
                   
                   if (_isEditMode)
@@ -505,16 +502,14 @@ class _AddIngredientPageState extends State<AddIngredientPage> {
                         }
                       },
                       child: const Icon(
-                        Icons.delete,
-                        color: Colors.red,
-                        size: 30,
+                        Icons.delete, color: Colors.red, size: 24,
                       ),
                     )
                   else
                     Icon(
                       Icons.chevron_right,
                       color: isSelected ? Colors.white : AppColors.secondary,
-                      size: 30,
+                      size: 24,
                     ),
                 ],
               ),

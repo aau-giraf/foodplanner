@@ -57,4 +57,5 @@ flutter:
     uses-material-design: true
     assets:
         - assets/images/logo.png
+        - assets/images/739249.png
         - .env

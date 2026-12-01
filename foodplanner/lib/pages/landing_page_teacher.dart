@@ -4,6 +4,8 @@ import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/search_field.dart';
 import 'package:foodplanner/components/settings_widget.dart';
+import 'package:foodplanner/services/pupil_service.dart';
+import 'package:foodplanner/services/school_class_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:foodplanner/api/openapi/lib/api.dart';
 import 'package:foodplanner/services/api_config.dart';
@@ -43,8 +45,12 @@ class _LandingPageTeacherState extends State<TeacherLandingPage> {
   @override
   void initState() {
     super.initState();
-    fetchPupilsData();
-    fetchUser();
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    await fetchUser();
+    await fetchPupilsData();
   }
 
   Future<void> fetchUser() async {
@@ -59,33 +65,39 @@ class _LandingPageTeacherState extends State<TeacherLandingPage> {
       String? jwtToken = await AuthProvider().retrieveToken();
       var apiClient = ApiClient(basePath: ApiConfig.baseUrl);
       apiClient.addDefaultHeader('Authorization', 'Bearer $jwtToken');
-      final childrensApi = ChildrensApi(apiClient);
-      final List<ChildrenGetAllDTO>? data =
-          await childrensApi.apiChildrensGetAllChildrenClassesGet();
+
+      final classroomsApi = ClassroomsApi(apiClient);
+      final data = await classroomsApi.apiClassroomsGetAllGet();
+      final pupils = await PupilService(apiUrl: ApiConfig.baseUrl).fetchPupilsByTeacherId(teacher.id);
+      final classes = await SchoolClassService(apiUrl:ApiConfig.baseUrl).fetchAllClasses();
+      
+      final classNames = {
+        for (final schoolClass in classes)
+          schoolClass.classId.toString(): schoolClass.className
+      };
+
+      setState((){
+        schoolClasses = classes
+          .map((schoolClass) => {
+            'id': schoolClass.classId.toString(),
+            'name': schoolClass.className,
+          }).toList();
+
+
+        students = pupils
+          .map((pupil) => {
+            'id': pupil.pupilId.toString(),
+            'name': '${pupil.firstName} ${pupil.lastName}',
+            'classId' : pupil.classId.toString(),
+            'className': classNames[pupil.toString()] ?? 'Ukendt',
+          }).toList();
+          
+      filteredStudents = students;
+      });
 
       if (data != null) {
         setState(() {
-          students = data
-              .map((ChildrenGetAllDTO e) => {
-                    'id': e.childId.toString(),
-                    'name': '${e.firstName} ${e.lastName}',
-                    'classId': e.classId.toString(),
-                    'className': e.className,
-                  })
-              .toList();
-          filteredStudents = students;
 
-          // Extract unique class IDs and names from students
-          final uniqueClasses = <String, String>{};
-          for (var student in students) {
-            uniqueClasses[student['classId']!] = student['className']!;
-          }
-          schoolClasses = uniqueClasses.entries
-              .map((entry) => {'id': entry.key, 'name': entry.value})
-              .toList();
-
-          // Sort school classes alphabetically in ascending order
-          schoolClasses.sort((a, b) => a['name']!.compareTo(b['name']!));
         });
       } else {
         throw Exception('Failed to load children data');

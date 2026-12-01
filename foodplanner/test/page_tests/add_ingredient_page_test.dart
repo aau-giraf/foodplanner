@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
-import 'package:foodplanner/components/settings_widget.dart';
 import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/pages/add_ingredient_page.dart';
 import 'package:foodplanner/pages/create_ingredient_page.dart';
@@ -39,6 +38,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(home: createWidgetUnderTest()),
         );
+        await tester.pumpAndSettle();
         expect(find.byType(TextField), findsOneWidget);
       });
     });
@@ -57,7 +57,11 @@ void main() {
         
         await tester.pumpAndSettle();
 
-        expect(find.byType(SettingsWidget), findsNWidgets(ingredients.length + 1));
+        expect(find.text('Ingredienser'), findsOneWidget);
+
+        for (final ingredient in ingredients){
+          expect(find.text(ingredient.name), findsOneWidget);
+        }
       });
 
       // this functionality hasn't been added yet
@@ -94,10 +98,10 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Assert
-        final settingsWidgets = find.byType(SettingsWidget);
-        debugPrint('Found ${settingsWidgets.evaluate().length} SettingsWidget(s)');
-        expect(settingsWidgets, findsNWidgets(ingredients.length + 1)); // +1 header
+        expect(find.text('Ingredienser'), findsOneWidget);
+        for (final ingredient in ingredients) {
+          expect(find.text(ingredient.name), findsOneWidget);
+        }
       });
     });
 
@@ -113,21 +117,17 @@ void main() {
         ));
 
         await tester.pumpAndSettle();
-
-        final initialCount = tester.widgetList(find.byType(SettingsWidget)).length;
-
-        await tester.tap(find.text('Tilføj'));
+        final addButton = find.byType(FloatingActionButton);
+        expect(addButton,findsOneWidget);
+        await tester.tap(addButton);
         await tester.pumpAndSettle();
-
         expect(find.byType(CreateIngredientPage), findsOneWidget);
 
-        final created = Ingredient(id: 3, name: 'gullerød');
+        final created = Ingredient(id:3, name:'gullerød');
         Navigator.of(tester.element(find.byType(CreateIngredientPage))).pop(created);
-
         await tester.pumpAndSettle();
 
-        final newCount = tester.widgetList(find.byType(SettingsWidget)).length;
-        expect(newCount, initialCount + 1);
+        expect(find.text(created.name),findsOneWidget);
       });
     });
   });
