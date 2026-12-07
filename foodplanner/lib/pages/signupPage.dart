@@ -5,8 +5,8 @@ import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/components/button.dart';
 import 'package:foodplanner/components/segmentButton.dart';
 import 'package:foodplanner/components/text_field.dart';
-import 'package:foodplanner/config/colors.dart';
-import 'package:foodplanner/config/text_styles.dart';
+// import 'package:foodplanner/config/colors.dart';
+// import 'package:foodplanner/config/text_styles.dart';
 import 'package:foodplanner/pages/loginPage.dart';
 import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/models/user_roles.dart';
@@ -15,6 +15,7 @@ import 'package:foodplanner/services/fetch_auth.dart';
 import 'package:foodplanner/services/user_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:foodplanner/components/passwordRequirements.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -308,151 +309,185 @@ class _SignupState extends State<SignupPage> {
         confirmPasswordController.text.isNotEmpty;
   }
 
-  @override
-  Widget build(BuildContext context) {
+
+  @override // all styling of the login page begins here
+  Widget build(BuildContext context){
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: const Text(
-          'Egebakkeskolen\nFoodplanner',
-          style: AppTextStyles.title,
-          textAlign: TextAlign.center,
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+      backgroundColor: Color(0xffFBF8F5),
+      body: Center(
         child: Column(
           children: [
-            SizedBox(height: 10),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
+            SizedBox(
+              height: 34,
+            ),
+
+            Container(
+              child: Image(image: AssetImage('assets/images/logo.png'),
+              width: 112,
+              height: 112)
+            ),
+
+            Text ('Egebakken', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff0000000))),
+
+            Text ('GIRAF', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff000000))),
+            
+            Container( // following container is where all the functionality of the page is stored
+              width: 754.0,
+              height: 433.61,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: Color(0xffF5F5F5)
               ),
-              color: AppColors.background,
-              surfaceTintColor: AppColors.background,
-              elevation: 3,
               child: Column(
-                children: [
-                  SizedBox(height: 10),
-                  Text('Opret mig', style: AppTextStyles.title),
-                  SizedBox(height: 10),
-                  Text(
-                    'Fornavn',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
+                children:[
+                  Container(
+                    padding: EdgeInsets.all(37.72),
+                    child: Text('Opret Bruger', style: GoogleFonts.lexend(fontSize: 32, color: Color(0xff0000000))),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CustomTextField(
-                      controller: firstNameController,
-                      errorText: firstNameError,
-                      hintText: "Fornavn",
-                      focusNode: _firstNameFocus,
-                      onChanged: (input) => validateName(firstNameController.text, 'first') // Validate with every input change for dynamic error messaging
-                    ),
+
+                  SizedBox(
+                    height: 0
                   ),
-                  SizedBox(height: 15),
-                  Text(
-                    'Efternavn',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CustomTextField(
-                      controller: lastNameController,
-                      errorText: lastNameError,
-                      hintText: "Efternavn",
-                      focusNode: _lastNameFocus,
-                      onChanged: (input) => validateName(lastNameController.text, 'last')
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Text(
-                    'Email',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CustomTextField(
-                      controller: emailController,
-                      errorText: isEmailFocused ? '' : emailError, // only show error when user is not active in field
-                      hintText: "Email",
-                      focusNode: _emailFocus,
-                      onChanged: (input) => validateEmail(emailController.text) 
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Text(
-                    'Adgangskode',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column( // A column holding both the text field and the list of requirements for password
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        CustomTextField(
-                          controller: passwordController,
-                          errorText: isPasswordFocused ? '' : passwordError, // hide error message if user is active in password field
-                          hintText: "Adgangskode",
-                          obscureText: true, 
-                          focusNode: _passwordFocus,
-                          onChanged: (input) => validatePassword(passwordController.text, confirmPasswordController.text) 
+
+                  // Mangler korrekt padding for text fields
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // Mangler det der ligge ikon for den mand der
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12) 
                         ),
-                        if (isPasswordFocused) // only show list of password requirements if user is active in password field
-                          PasswordRequirements(
-                            validationStatus: passwordValidationStatus,
-                          ),  
-                      ],
+                        hintText: 'Brugernavn',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
+                      ),
                     ),
                   ),
-                  SizedBox(height: 15),
-                  Text(
-                    'Bekræft adgangskode',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
+                  
+                  SizedBox( // This box has no purpose other than adding spacing between the text fields
+                    height: 16
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CustomTextField(
-                      controller: confirmPasswordController,
-                      errorText: confirmPasswordController.text.isEmpty ? '' : confirmPasswordError, // only show error if field is not empty
-                      hintText: "Adgangskode",
-                      obscureText: true,
-                      focusNode: _confirmPasswordFocus,
-                      onChanged: (input) => validatePassword(passwordController.text, confirmPasswordController.text) 
+
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // skal lige have det der låseikon ind et sted her
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)
+                        ),
+                        hintText: 'Kodeord',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
+                      ),
                     ),
                   ),
-                  SizedBox(height: 15),
-                  Text(
-                    'Jeg er',
-                    style: AppTextStyles.bigText
-                        .copyWith(fontWeight: FontWeight.bold),
+                  SizedBox( // This box has no purpose other than adding spacing between the text fields
+                    height: 16
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CustomSegmentButton(
-                      buttonSegments: segments,
-                      selected: role,
-                      onTab: roleChange,
+
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // skal lige have det der låseikon ind et sted her
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)
+                        ),
+                        hintText: 'Fornavn',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
+                      ),
                     ),
                   ),
-                  SizedBox(height: 15),
-                ],
+
+                  SizedBox( // This box has no purpose other than adding spacing between the text fields
+                    height: 16
+                  ),
+
+                  SizedBox(
+                    width: 303,
+                    height: 32,
+                    child: TextField( // skal lige have det der låseikon ind et sted her
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Color(0xffEEEEEE),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)
+                        ),
+                        hintText: 'Efternavn',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(
+                    height: 25
+                  ),
+
+                  Container(
+                    width: 223,
+                    height: 1,
+                    decoration: BoxDecoration(
+                      color: Color(0xffFEB755)
+                    ),
+                  ),
+
+                  SizedBox(
+                    height: 12,
+                  ),
+
+                  ButtonTheme(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12))
+                    ),
+                    child: ElevatedButton(
+                      onPressed: fieldsNotEmpty() && !hasError ? () => validateAllInputs(context) : null,
+                      style: ElevatedButton.styleFrom(
+                        fixedSize: Size.fromWidth(120), // jeg ved ikke hvorfor at jeg ikke må tilføje højde også. Fuck me I guess...
+                        backgroundColor: Color(0xffFE9923),
+                      ),
+
+                      child: Text('Opret', style: GoogleFonts.lexend(fontSize: 24, color: Color(0xffFFFFFFF)),)
+                      /*
+                      child: Text('Opret',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontFamily: 'Lexend',
+                          color: Color(0xffFFFFFF),
+                        ),
+                      )
+                      */
+                    ),
+                  ),
+                  
+                  SizedBox(
+                    height: 15,
+                  ),
+  
+                  ButtonTheme(
+                    child: TextButton(
+                      onPressed: (){ // sends the user to the forgotPassWordPage.dart (forgotPassWordPage needs a serious fucking redesign)
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context)=> const LoginPage())
+                        );
+                      }, 
+                      child: Text('Har du allerede en bruger? Log ind',
+                        style: GoogleFonts.lexend(fontSize: 15, color: Color(0xff2196F3),)
+                      )
+                    )
+                  ),
+                ]
               ),
-            ),
-            SizedBox(height: 10),
-            CustomButton(
-              text: 'Opret mig',
-              onTab: fieldsNotEmpty() && !hasError ? () => validateAllInputs(context) : null, // if fields are not empty and none has an error, activate the button for signing up
-            ),
-          ],
-        ),
-      ),
+            )
+          ]
+        )
+      )
     );
   }
 }

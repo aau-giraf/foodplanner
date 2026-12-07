@@ -42,6 +42,7 @@ dependencies:
     flutter_advanced_segment: ^3.0.2
     http_parser: ^4.0.2
     flutter_dotenv: ^5.2.1
+    google_fonts: 
 
 dev_dependencies:
     flutter_test:
@@ -58,7 +59,3 @@ flutter:
     assets:
         - assets/images/
         - .env
-    fonts:
-        - family: Lexend
-        - fonts:
-            - asset: foodplanner/fonts/Lexend-VariableFont_wght.ttf

@@ -1,10 +1,12 @@
+// Following page handles the login function with callbacks to API and visual design. First part is the login handling and second part is the visual design itself
+
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:foodplanner/components/button.dart';
-import 'package:foodplanner/components/text_field.dart';
-import 'package:foodplanner/config/colors.dart';
-import 'package:foodplanner/config/text_styles.dart';
+// import 'package:foodplanner/components/text_field.dart';
+// import 'package:foodplanner/config/colors.dart';
+// import 'package:foodplanner/config/text_styles.dart'; // This shit can fuck right off
 // import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/services/api_config.dart';
 import 'package:foodplanner/pages/forgotPasswordPage.dart';
@@ -15,6 +17,7 @@ import 'package:foodplanner/models/user_roles.dart';
 import 'package:foodplanner/pages/createPupilPage.dart';
 import 'package:foodplanner/pages/landingPageGuardian.dart';
 import 'package:foodplanner/pages/landingPageTeacher.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 
 //test push
@@ -151,25 +154,27 @@ class LoginPageState extends State<LoginPage> {
     );
   }
 
-  @override
+  @override // all styling of the login page begins here
   Widget build(BuildContext context){
     return Scaffold(
+      backgroundColor: Color(0xffFBF8F5),
       body: Center(
         child: Column(
           children: [
-            Container(
-              child: Image(image: AssetImage('assets/images/logo.png'))
-            ),
-
-            Container(
-              child: const Text('Egebakken')
-            ),
-
-            Container(
-              child: const Text('GIRAF')
+            SizedBox(
+              height: 34,
             ),
             
             Container(
+              child: Image(image: AssetImage('assets/images/logo.png'),
+              width: 112, height: 112)
+            ),
+
+            Text('Egebakken', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff000000))),
+
+            Text('GIRAF', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff000000))),
+            
+            Container( // following container is where all the functionality of the page is stored
               width: 754.0,
               height: 433.61,
               decoration: BoxDecoration(
@@ -180,8 +185,10 @@ class LoginPageState extends State<LoginPage> {
                 children:[
                   Container(
                     padding: EdgeInsets.all(37.72),
-                    child: Text('Log ind'),
+                    child: Text('Log ind', style: GoogleFonts.lexend(fontSize: 32)),
                   ),
+
+                  SizedBox(height: 0),
 
                   // Mangler korrekt padding for text fields
                   SizedBox(
@@ -194,11 +201,15 @@ class LoginPageState extends State<LoginPage> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12) 
                         ),
-                        hintText: 'Brugernavn'
+                        hintText: 'Brugernavn',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15,
+                        )
                       ),
                     ),
                   ),
                   
+                  SizedBox(height: 16),
+
                   SizedBox(
                     width: 303,
                     height: 32,
@@ -209,9 +220,61 @@ class LoginPageState extends State<LoginPage> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12)
                         ),
-                        hintText: 'Kodeord'
+                        hintText: 'Kodeord',
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
                       ),
                     ),
+                  ),
+
+                  SizedBox(height: 30),
+                  
+                  ButtonTheme(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12))
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () => signUserIn(context),
+                      style: ElevatedButton.styleFrom(
+                        fixedSize: Size.fromWidth(120), // jeg ved ikke hvorfor at jeg ikke må tilføje højde også. Fuck me I guess...
+                        backgroundColor: Color(0xffFE9923),
+                      ),
+                      child: Text('Login', style: GoogleFonts.lexend(fontSize: 24, color: Color(0xffFFFFFF)),)
+                    ),
+                  ),
+
+                  SizedBox(height: 15),
+
+                  ButtonTheme(
+                    child: TextButton(
+                      onPressed: (){
+                        Navigator.push(context,
+                        MaterialPageRoute(builder: (context)=> SignupPage())
+                        );
+                      }, 
+                      child: Text('Opret Bruger', style: GoogleFonts.lexend(fontSize: 15, color: Color(0xff2196F3),))
+                    )
+                  ),
+
+                  SizedBox(height: 15,),
+
+                  Container(
+                    width: 223,
+                    height: 1,
+                    decoration: BoxDecoration(color: Color(0xff2196F3)),
+                  ),
+                  
+                  SizedBox(height: 15,),
+  
+                  ButtonTheme(
+                    child: TextButton(
+                      onPressed: (){ // sends the user to the forgotPassWordPage.dart (forgotPassWordPage needs a serious fucking redesign)
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context)=> const ForgotPasswordPage())
+                        );
+                      }, 
+                      child: Text('Glemt Kodeord?', style: GoogleFonts.lexend(fontSize: 15, color: Color(0xff2196F3),))
+                    )
                   ),
                 ]
               ),
@@ -221,14 +284,4 @@ class LoginPageState extends State<LoginPage> {
       )
     );
   }
-  /*@override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: SizedBox.square(
-          dimension: 200,
-          child: Text("Log Ind"))      
-      )
-    );
-  }*/
 }
