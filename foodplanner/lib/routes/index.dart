@@ -12,6 +12,7 @@ import 'package:foodplanner/pages/home_page.dart';
 import 'package:foodplanner/pages/landing_page_children_madpakke.dart';
 import 'package:foodplanner/pages/landing_page_guardian.dart';
 import 'package:foodplanner/pages/landing_page_teacher.dart';
+import 'package:foodplanner/pages/pdf_print_page.dart';
 import 'package:foodplanner/pages/settings/settings.dart';
 import 'package:foodplanner/pages/meal_list_page.dart';
 import 'package:foodplanner/pages/profile_page.dart';
@@ -100,6 +101,10 @@ final router = GoRouter(
         return PupilLandingPageMadpakke(
             pupil: student.cast<String, String>());
       },
+    ),
+    GoRoute(
+      path: '/print',
+      builder: (context, state) => PdfPrintPage(),
     ),
 
     //no need for wildcard handling as flutter already does it
