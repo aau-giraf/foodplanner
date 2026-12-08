@@ -12,7 +12,7 @@ dependencies:
     cupertino_icons: ^1.0.8
     # Added camera dependency for camera widget
     camera: ^0.11.0+2
-    image: ^3.0.1
+    image: 4.13.1
     # Plugin for saving images to photos gallery
     gal: ^2.3.0
     image_picker: ^1.1.2
@@ -22,6 +22,7 @@ dependencies:
     jwt_decoder: ^2.0.1
     auto_size_text: ^3.0.0
     permission_handler: ^10.2.0
+    pdf: ^3.13.1
 
     flutter:
         sdk: flutter
@@ -42,6 +43,7 @@ dependencies:
     flutter_advanced_segment: ^3.0.2
     http_parser: ^4.0.2
     flutter_dotenv: ^5.2.1
+    google_fonts: ^8.2.1
 
 dev_dependencies:
     flutter_test:
