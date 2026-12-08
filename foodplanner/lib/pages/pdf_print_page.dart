@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/services/api_config.dart';
-import 'package:http/http.dart' as http;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:foodplanner/services/pdf_service.dart';
 import 'package:pdf/pdf.dart';
+import 'package:foodplanner/components/nav_bar.dart';
 
 class PdfPrintPage extends StatefulWidget {
+  //final List<String> tags; (implement once katologe page is up and running)
+
   const PdfPrintPage({
-    super.key
+    super.key,
+    //required this.tags (implement once katologe page is up and running)
   });
   
 
@@ -17,8 +20,6 @@ class PdfPrintPage extends StatefulWidget {
 }
 
 class _PdfPrintPageState extends State<PdfPrintPage>{
-  
-  final http.Client _client = http.Client();
   String baseUrl = ApiConfig.baseUrl;
   int selectedSize = 1;
   bool includeText = false;
@@ -49,7 +50,6 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFFBF8F5),
-      //bottomNavigationBar (implement katalog page)
       body:
       Padding(
         padding: const EdgeInsets.only(left: 60, top: 60),
@@ -123,28 +123,38 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                             DropdownMenuItem(value: 'A3', child: Text('A3', style: GoogleFonts.lexend(fontSize: 28),)),
                             ],
                             onChanged: (value) {if (value != null){setState(() => papirSize = value);}},
-                            )],),
-                            SizedBox(height: 30),
-                            ElevatedButton.icon(
-                              onPressed: _createPdf,
-                              icon: Icon(Icons.picture_as_pdf_rounded),
-                              label: Text('Gem som PDF', style: GoogleFonts.lexend(fontSize: 28)),
-                            )
+                            )],),                            
                           ],
-                        )
+                        ),
+                        const Spacer(),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 66),
+                          child:
+                        ElevatedButton.icon(
+                              onPressed: _createPdf,
+                              label: Text('Gem som PDF', 
+                                style: GoogleFonts.lexend(
+                                  fontSize: 28, 
+                                  color: Color(0xFF505050)
+                                  )),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFFEB755),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(12)),
+                                elevation: 8,
+                                shadowColor: Colors.black54,
+                              ),
+                            ))
                         ]
+                        
                       ),
                     ),
                     const SizedBox(width: 10),
                     Transform.translate(
                       offset: const Offset(0,-40),
-                      child:
-                    Container(
-                      width: 1,
-                      height: 617,
-                      decoration: BoxDecoration(
-                        color: Color(0xFF7A777E)
-                  ),
+                      child: Container(
+                        width: 1,
+                        height: 617,
+                        decoration: BoxDecoration(color: Color(0xFF7A777E)),
                 )),
                     Expanded(//RIGHT
                       child: Column(
@@ -155,6 +165,8 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                     )
                   ],
                 )
-      ));
+      ),
+      bottomNavigationBar: NavBar(),
+      );
   }
 }

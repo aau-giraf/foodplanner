@@ -48,7 +48,7 @@ Future<http.Response> fetchPictoFromCategory(String tagName, AuthProvider authPr
 
 
 
-Future<Uint8List> createPdf(List<String> tags, int imageSizeCM, PdfPageFormat formatSize, AuthProvider authProvider, {http.Client? client}) async {   
+Future<Uint8List> createPdf(List<String> tags, int imageSizeCM, PdfPageFormat formatSize, AuthProvider authProvider, {http.Client? client, bool incldueText = false}) async {   
   final pdf = pw.Document();
   List<dynamic> images = [];
   for (var i = 0; i< tags.length; i++){
@@ -69,9 +69,15 @@ Future<Uint8List> createPdf(List<String> tags, int imageSizeCM, PdfPageFormat fo
             pw.SizedBox(
               width: imageSizePixel,
               height: imageSizePixel,
-              child: pw.Image(
-                images[i],
-                fit: pw.BoxFit.contain,
+              child: pw.Column(
+                children: [
+                  pw.Expanded(
+                    child: pw.Image(images[i],fit: pw.BoxFit.contain,)
+                    ),
+                    if (incldueText)
+                      pw.Text(tags[i], textAlign: pw.TextAlign.center)
+                    ,
+                ]
               )
             )
           ]
