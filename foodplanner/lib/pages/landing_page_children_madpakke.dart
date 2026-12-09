@@ -255,8 +255,9 @@ class PupilInfoTeacherView extends StatelessWidget {
   static const Color _backgroundColor = Color(0xFFFBF8F5);
   static const Color _textColor = Color(0xFF505050);
 
-  // Placeholder until real pupil photos and lunch box photos exist.
-  static const String _placeholderImage = 'assets/images/739249.png';
+// Placeholders until real pupil photos and lunch box photos exist.
+  static const String _profilePlaceholder = 'assets/images/Profile_Placeholder.png';
+  static const String _lunchBoxPlaceholder = 'assets/images/Lunchpack.png';
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +305,7 @@ class PupilInfoTeacherView extends StatelessWidget {
           Flexible(
             child: AspectRatio(
               aspectRatio: 1, // square
-              child: Image.asset(_placeholderImage),
+              child: Image.asset(_profilePlaceholder), //TODO: Replace with real pupil photo once it exists.
             ),
           ),
           const SizedBox(height: 16),
@@ -341,7 +342,7 @@ class PupilInfoTeacherView extends StatelessWidget {
   /// The parent's photo of the lunch box, or the placeholder if there is none.
   Widget _buildLunchBoxImage() {
     if (lunchBoxImageId == null) {
-      return Image.asset(_placeholderImage);
+      return Image.asset(_lunchBoxPlaceholder);
     }
     // FoodImage loads the photo from the server. If loading fails, it shows
     // the same placeholder.

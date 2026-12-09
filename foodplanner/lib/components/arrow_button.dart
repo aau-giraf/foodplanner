@@ -26,7 +26,7 @@ class ArrowButton extends StatelessWidget {
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFFE9923),
-          foregroundColor: Colors.white,
+          foregroundColor: const Color(0xFFF5F5F5),
           elevation: 0, // flat, no shadow
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10), // rounded corners
@@ -42,7 +42,7 @@ class ArrowButton extends StatelessWidget {
               child: SFIcon(
                 SFIcons.sf_chevron_forward,
                 fontSize: 28,
-                color: Colors.white,
+                color: const Color(0xFFF5F5F5),
               ),
             ),
             // Text in the middle (with room for the chevron on both sides).
@@ -52,7 +52,10 @@ class ArrowButton extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   text,
-                  style: GoogleFonts.lexend(fontSize: 26, color: Colors.white),
+                  style: GoogleFonts.lexend(
+                    fontSize: 26,
+                    color: const Color(0xFFF5F5F5),
+                  ),
                 ),
               ),
             ),

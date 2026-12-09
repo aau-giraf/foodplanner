@@ -60,4 +60,6 @@ flutter:
     assets:
         - assets/images/logo.png
         - assets/images/739249.png
+        - assets/images/Lunchpack.png
+        - assets/images/Profile_Placeholder.png
         - .env
