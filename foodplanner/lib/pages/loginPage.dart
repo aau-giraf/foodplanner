@@ -162,7 +162,7 @@ class LoginPageState extends State<LoginPage> {
         child: Column(
           children: [
             SizedBox(
-              height: 34,
+              height: 150,
             ),
             
             Container(
@@ -179,7 +179,14 @@ class LoginPageState extends State<LoginPage> {
               height: 433.61,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: Color(0xffF5F5F5)
+                color: Color(0xffF5F5F5),
+                boxShadow: [BoxShadow (
+                  color: Color.fromRGBO(0, 0, 0, 0.250),
+                  offset: const Offset(
+                    0, 4,
+                  ),
+                  blurRadius: 4.0
+                )],
               ),
               child: Column(
                 children:[
