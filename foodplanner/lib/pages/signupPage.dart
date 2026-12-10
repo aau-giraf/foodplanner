@@ -318,7 +318,7 @@ class _SignupState extends State<SignupPage> {
         child: Column(
           children: [
             SizedBox(
-              height: 34,
+              height: 150,
             ),
 
             Container(
@@ -336,6 +336,13 @@ class _SignupState extends State<SignupPage> {
               height: 433.61,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow (
+                  color: Color.fromRGBO(0, 0, 0, 0.250),
+                  offset: const Offset(
+                    0, 4,
+                  ),
+                  blurRadius: 4.0
+                )],
                 color: Color(0xffF5F5F5)
               ),
               child: Column(
