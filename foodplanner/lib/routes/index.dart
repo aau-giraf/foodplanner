@@ -10,6 +10,8 @@ import 'package:foodplanner/pages/feedback_chat_page.dart';
 import 'package:foodplanner/pages/forgot_password_page.dart';
 import 'package:foodplanner/pages/home_page.dart';
 import 'package:foodplanner/pages/landing_page_children_madpakke.dart';
+import 'package:foodplanner/pages/landing_page_children_se_madpakke.dart';
+import 'package:foodplanner/models/meal.dart';
 import 'package:foodplanner/pages/landing_page_guardian.dart';
 import 'package:foodplanner/pages/landing_page_teacher.dart';
 import 'package:foodplanner/pages/pdf_print_page.dart';
@@ -70,9 +72,8 @@ final router = GoRouter(
 
     GoRoute(
       path: '/children_se_madpakke',
-      builder: (context, state) => PupilLandingPageMadpakke(
-        pupil: {},
-      ),
+      builder: (context, state) =>
+          PupilLandingPageSeMadpakke(lunchBox: state.extra as Meal?),
     ),
 
     GoRoute(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:foodplanner/api/openapi/lib/api.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
@@ -63,6 +64,12 @@ class FoodImage extends StatelessWidget {
       if (tempImageUrl == null || tempImageUrl.isEmpty){
         return AssetImage(imageUrl);
       }
+
+    if (tempImageUrl.startsWith('data:')) {                                      // NEW
+        final base64Data = tempImageUrl.substring(tempImageUrl.indexOf(',') + 1);  // NEW
+        return MemoryImage(base64Decode(base64Data));                              // NEW
+      }
+
 
       final response = await http.get(Uri.parse(tempImageUrl));
       if (response.statusCode == 200) {
