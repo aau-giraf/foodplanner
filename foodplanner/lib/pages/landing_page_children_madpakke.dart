@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
@@ -8,17 +10,20 @@ import 'package:foodplanner/components/meal_box.dart';
 import 'package:foodplanner/components/nav_bar.dart';
 import 'package:foodplanner/components/titled_card.dart';
 import 'package:foodplanner/config/text_styles.dart';
+import 'package:foodplanner/models/ingredient.dart';
+import 'package:foodplanner/models/meal.dart';
+import 'package:foodplanner/models/packed_ingredient.dart';
 import 'package:foodplanner/models/pupil.dart';
 import 'package:foodplanner/models/user_roles.dart';
 import 'package:foodplanner/pages/pin_code.dart';
 import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/services/api_config.dart';
-import 'package:foodplanner/services/fetch_meal.dart';
 import 'package:foodplanner/services/meal_notifier.dart';
 import 'package:foodplanner/services/pupil_service.dart';
 import 'package:foodplanner/services/school_class_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -45,7 +50,7 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
   UserRoles? _userRole; // Who is logged in
   Pupil? _pupil; // The pupil being shown
   String? _className; // The pupil's class, e.g. "1.J" (teachers/admins only)
-  int? _lunchBoxImageId; // Parent's photo of today's lunch box, if any
+  Meal? _lunchBox; // The pupil's lunch box for today (teachers/admins only)
   Future<void>? _mealFuture; // Loading of today's meal
 
   bool _hasRole(Role role) => _userRole?.hasRole(role) ?? false;
@@ -72,7 +77,7 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
     // Step 3: Teachers/admins also see the class name and lunch box photo.
     if (_isTeacherOrAdmin) {
       await _loadClassName(pupil.classId);
-      await _loadLunchBoxImage(pupil.pupilId);
+      await _loadLunchBox(pupil);
     }
 
     // Step 4: Load today's meal for this pupil.
@@ -119,22 +124,77 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
     }
   }
 
-  /// Finds the photo the parent took of today's lunch box.
-  /// If there is no meal today, or it has no photo, the id stays empty
-  /// and the placeholder is shown.
-  Future<void> _loadLunchBoxImage(int pupilId) async {
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    final mealService = MealService(apiUrl: ApiConfig.baseUrl);
-    final todaysMeal = await mealService.fetchMealDataTeacher(today, pupilId);
+  // Finds the pupil's lunch box for today: the parent's photo and its items.
+  // If none is found, the placeholders are shown.
+  
+  // lunch boxes are saved under the PARENT, not the pupil, so:
+  // 1. find the pupil's parents,
+  // 2. get the parents' lunch boxes for today,
+  // 3. pick the one with the pupil's name in it, e.g. "Sebastian's Madpakke".
+  // The backend's format doesn't match Meal.fromJson, so the Meal is built by hand.
+  Future<void> _loadLunchBox(Pupil pupil) async {
+    try {
+      final apiUrl = ApiConfig.baseUrl;
+      final token = await AuthProvider().retrieveToken();
+      final headers = {'Authorization': 'Bearer $token'};
+      final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    if (!mounted) return;
-    setState(() => _lunchBoxImageId = todaysMeal?.foodImageId);
+      // 1. The pupil's parents.
+      final parentsResponse = await http.get(
+        Uri.parse('$apiUrl/api/Children/GetParentsByChildId/${pupil.pupilId}'),
+        headers: headers,
+      );
+      final parents = jsonDecode(parentsResponse.body) as List;
+
+      // 2. The parents' lunch boxes for today.
+      final meals = [];
+      for (final parent in parents) {
+        final mealsResponse = await http.get(
+          Uri.parse(
+              '$apiUrl/api/Meals/TeacherGetUserMeals/$today/$today/${parent['id']}'),
+          headers: headers,
+        );
+        meals.addAll(jsonDecode(mealsResponse.body) as List);
+      }
+
+      // 3. The one with the pupil's name in it.
+      final firstName = pupil.firstName.toLowerCase();
+      final meal = meals
+          .where((m) => (m['name'] as String).toLowerCase().contains(firstName))
+          .firstOrNull;
+      if (meal == null || !mounted) return;
+
+      setState(() {
+        _lunchBox = Meal(
+          name: meal['name'],
+          foodImageId: meal['image_id'],
+          ingredients: [
+            for (final ingredient in meal['ingredients'])
+              PackedIngredient(
+                ingredient: Ingredient(
+                  name: ingredient['name'],
+                  foodImageId: ingredient['image_id'],
+                ),
+              ),
+          ],
+        );
+      });
+    } catch (_) {
+      // Something went wrong: keep showing the placeholders.
+    }
   }
 
   /// Tells the meal service which pupil and date to show meals for.
   Future<void> _loadTodaysMeal() async {
     await MealNotifier().teacherUpdateChildId(_pupil!.pupilId);
     await MealNotifier().updateDate(DateTime.now());
+  }
+
+  /// "Vis indhold": opens the page that shows what is in the lunch box.
+  /// The lunch box is handed over with `extra`, so it isn't loaded twice.
+  void _openLunchBoxContent() {
+    // push (not go) so "Tilbage" can return to this page.
+    GoRouter.of(context).push('/children_se_madpakke', extra: _lunchBox);
   }
 
   // 2. CHOOSE WHICH SCREEN TO SHOW
@@ -153,10 +213,9 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
         fullName:
             _pupil == null ? '' : '${_pupil!.firstName} ${_pupil!.lastName}',
         className: _className,
-        lunchBoxImageId: _lunchBoxImageId,
+        lunchBoxImageId: _lunchBox?.foodImageId,
         onBack: () => GoRouter.of(context).go(TEACHER_ROOT),
-        // TODO: Go to the lunch box content page once it exists.
-        onShowContent: () {},
+        onShowContent: _openLunchBoxContent,
       );
     }
 
@@ -220,22 +279,6 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
 }
 
 
-
-// 4. TEACHER VIEW
-
-
-//   < Tilbage
-//
-//   +---------+   +-------------+   +-------------+
-//   |  photo  |   | Information |   | Madpakke    |
-//   +---------+   |             |   |  [preview]  |
-//   Name          |             |   | [> Vis      |
-//   Class         |             |   |    indhold] |
-//                 +-------------+   +-------------+
-//
-//   [ bottom navigation bar ]
-
-
 class PupilInfoTeacherView extends StatelessWidget {
   final String fullName;
   final String? className;
@@ -255,9 +298,8 @@ class PupilInfoTeacherView extends StatelessWidget {
   static const Color _backgroundColor = Color(0xFFFBF8F5);
   static const Color _textColor = Color(0xFF505050);
 
-// Placeholders until real pupil photos and lunch box photos exist.
+  // Placeholder until real pupil photos exist.
   static const String _profilePlaceholder = 'assets/images/Profile_Placeholder.png';
-  static const String _lunchBoxPlaceholder = 'assets/images/Lunchpack.png';
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +371,11 @@ class PupilInfoTeacherView extends StatelessWidget {
         Flexible(
           child: AspectRatio(
             aspectRatio: 322 / 300,
-            child: _buildLunchBoxImage(),
+            // Thin border, same as on the Madpakke content page.
+            child: Container(
+              decoration: BoxDecoration(border: Border.all(color: _textColor)),
+              child: _buildLunchBoxImage(),
+            ),
           ),
         ),
         const SizedBox(height: 40),
@@ -339,13 +385,9 @@ class PupilInfoTeacherView extends StatelessWidget {
     );
   }
 
-  /// The parent's photo of the lunch box, or the placeholder if there is none.
+  /// The parent's photo of the lunch box. FoodImage shows its own
+  /// placeholder if there is no photo, while loading, or if loading fails.
   Widget _buildLunchBoxImage() {
-    if (lunchBoxImageId == null) {
-      return Image.asset(_lunchBoxPlaceholder);
-    }
-    // FoodImage loads the photo from the server. If loading fails, it shows
-    // the same placeholder.
     return FoodImage(
       foodImageId: lunchBoxImageId,
       width: double.infinity,
