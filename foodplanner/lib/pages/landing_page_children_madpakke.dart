@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
@@ -10,31 +10,28 @@ import 'package:foodplanner/components/meal_box.dart';
 import 'package:foodplanner/components/nav_bar.dart';
 import 'package:foodplanner/components/titled_card.dart';
 import 'package:foodplanner/config/text_styles.dart';
-import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/models/meal.dart';
-import 'package:foodplanner/models/packed_ingredient.dart';
 import 'package:foodplanner/models/pupil.dart';
 import 'package:foodplanner/models/user_roles.dart';
 import 'package:foodplanner/pages/pin_code.dart';
 import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/services/api_config.dart';
+import 'package:foodplanner/services/fetch_meal.dart';
 import 'package:foodplanner/services/meal_notifier.dart';
 import 'package:foodplanner/services/pupil_service.dart';
 import 'package:foodplanner/services/school_class_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 /// The page that shows one pupil.
-///
+
 /// - Teachers and admins open it by tapping a pupil in the student list.
 ///   They see the new design: [PupilInfoTeacherView].
 /// - Pupils see it as their home screen (the original meal box view).
 class PupilLandingPageMadpakke extends StatefulWidget {
-  /// Info about the selected pupil, passed from the student list.
-  /// Only 'id' is used. It is empty when a pupil opens their own home screen.
+ 
   final Map<String, String> pupil;
 
   const PupilLandingPageMadpakke({super.key, required this.pupil});
@@ -64,24 +61,28 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
 
 
   Future<void> _loadPage() async {
-    // Step 1: Find out who is logged in.
+    //Find out who is logged in.
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final role = await authProvider.retrieveRole();
     setState(() => _userRole = role);
 
-    // Step 2: Find out which pupil to show.
+    //Find out which pupil to show.
     final pupil = await _fetchPupil();
     if (!mounted || pupil == null) return;
     setState(() => _pupil = pupil);
 
-    // Step 3: Teachers/admins also see the class name and lunch box photo.
+    //Teachers/admins also see the class name and lunch box photo.
     if (_isTeacherOrAdmin) {
       await _loadClassName(pupil.classId);
       await _loadLunchBox(pupil);
     }
 
-    // Step 4: Load today's meal for this pupil.
-    setState(() => _mealFuture = _loadTodaysMeal());
+    //Load today's meal for this pupil.
+    final mealFuture = _loadTodaysMeal();
+    if (!mounted) return;
+    setState(() {
+      _mealFuture = mealFuture;
+    });
   }
 
   /// Returns the pupil to show, depending on who is logged in.
@@ -120,7 +121,6 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
       if (!mounted) return;
       setState(() => _className = pupilsClass?.className);
     } catch (_) {
-      // Ignore errors during class name loading.
     }
   }
 
@@ -131,56 +131,31 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
   // 1. find the pupil's parents,
   // 2. get the parents' lunch boxes for today,
   // 3. pick the one with the pupil's name in it, e.g. "Sebastian's Madpakke".
-  // The backend's format doesn't match Meal.fromJson, so the Meal is built by hand.
   Future<void> _loadLunchBox(Pupil pupil) async {
     try {
-      final apiUrl = ApiConfig.baseUrl;
-      final token = await AuthProvider().retrieveToken();
-      final headers = {'Authorization': 'Bearer $token'};
+      final mealService = MealService(apiUrl: ApiConfig.baseUrl);
       final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-      // 1. The pupil's parents.
-      final parentsResponse = await http.get(
-        Uri.parse('$apiUrl/api/Children/GetParentsByChildId/${pupil.pupilId}'),
-        headers: headers,
-      );
-      final parents = jsonDecode(parentsResponse.body) as List;
+      //The pupil's parents.
+      final parentIds = await pupilService.getParentIdsByPupilId(pupil.pupilId);
 
-      // 2. The parents' lunch boxes for today.
-      final meals = [];
-      for (final parent in parents) {
-        final mealsResponse = await http.get(
-          Uri.parse(
-              '$apiUrl/api/Meals/TeacherGetUserMeals/$today/$today/${parent['id']}'),
-          headers: headers,
-        );
-        meals.addAll(jsonDecode(mealsResponse.body) as List);
+      //The parents' lunch boxes for today.
+      final meals = <Meal>[];
+      for (final parentId in parentIds) {
+        meals.addAll(await mealService.fetchAllMealsTeacher(today, parentId));
       }
 
-      // 3. The one with the pupil's name in it.
+      //The one with the pupil's name in it.
       final firstName = pupil.firstName.toLowerCase();
       final meal = meals
-          .where((m) => (m['name'] as String).toLowerCase().contains(firstName))
+          .where((m) => m.name.toLowerCase().contains(firstName))
           .firstOrNull;
       if (meal == null || !mounted) return;
 
-      setState(() {
-        _lunchBox = Meal(
-          name: meal['name'],
-          foodImageId: meal['image_id'],
-          ingredients: [
-            for (final ingredient in meal['ingredients'])
-              PackedIngredient(
-                ingredient: Ingredient(
-                  name: ingredient['name'],
-                  foodImageId: ingredient['image_id'],
-                ),
-              ),
-          ],
-        );
-      });
-    } catch (_) {
+      setState(() => _lunchBox = meal);
+    } catch (e) {
       // Something went wrong: keep showing the placeholders.
+      developer.log('Could not load lunch box: $e');
     }
   }
 
@@ -190,14 +165,10 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
     await MealNotifier().updateDate(DateTime.now());
   }
 
-  /// "Vis indhold": opens the page that shows what is in the lunch box.
-  /// The lunch box is handed over with `extra`, so it isn't loaded twice.
   void _openLunchBoxContent() {
-    // push (not go) so "Tilbage" can return to this page.
     GoRouter.of(context).push('/children_se_madpakke', extra: _lunchBox);
   }
 
-  // 2. CHOOSE WHICH SCREEN TO SHOW
 
 
   @override
@@ -207,7 +178,7 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    // Teachers and admins: the new Figma design.
+    // Teachers and admins
     if (_isTeacherOrAdmin) {
       return PupilInfoTeacherView(
         fullName:
@@ -219,12 +190,9 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
       );
     }
 
-    // Everyone else (pupils): the original home screen.
     return _buildPupilHomeScreen();
   }
 
-  
-  // 3. PUPIL HOME SCREEN (original design, unchanged)
  
 
   Widget _buildPupilHomeScreen() {
@@ -298,7 +266,6 @@ class PupilInfoTeacherView extends StatelessWidget {
   static const Color _backgroundColor = Color(0xFFFBF8F5);
   static const Color _textColor = Color(0xFF505050);
 
-  // Placeholder until real pupil photos exist.
   static const String _profilePlaceholder = 'assets/images/Profile_Placeholder.png';
 
   @override
@@ -315,8 +282,6 @@ class PupilInfoTeacherView extends StatelessWidget {
             children: [
               BackLink(onTap: onBack),
               const SizedBox(height: 40),
-              // The three columns share the width 20 : 21 : 21, which gives
-              // the Figma sizes (photo ~276 wide, cards ~344 wide).
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,14 +304,13 @@ class PupilInfoTeacherView extends StatelessWidget {
   /// Left column: photo, name and class.
   Widget _buildPupilColumn() {
     return Padding(
-      // Lines the photo and name up with the word "Tilbage".
       padding: const EdgeInsets.only(left: BackLink.textIndent),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Flexible(
             child: AspectRatio(
-              aspectRatio: 1, // square
+              aspectRatio: 1,
               child: Image.asset(_profilePlaceholder), //TODO: Replace with real pupil photo once it exists.
             ),
           ),
@@ -371,7 +335,6 @@ class PupilInfoTeacherView extends StatelessWidget {
         Flexible(
           child: AspectRatio(
             aspectRatio: 322 / 300,
-            // Thin border, same as on the Madpakke content page.
             child: Container(
               decoration: BoxDecoration(border: Border.all(color: _textColor)),
               child: _buildLunchBoxImage(),

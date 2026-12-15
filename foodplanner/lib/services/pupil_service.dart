@@ -150,4 +150,22 @@ class PupilService {
       throw Exception('Failed to load child data');
     }
   }
+
+  /// Returns the user ids of the parents linked to a pupil.
+  Future<List<int>> getParentIdsByPupilId(int pupilId) async {
+    final jwtToken = await AuthProvider().retrieveToken();
+    final response = await http.get(
+        Uri.parse('$apiUrl/api/Children/GetParentsByChildId/$pupilId'),
+        headers: <String, String>{
+          'Authorization': 'Bearer $jwtToken',
+        });
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+      return data.map((parent) => parent['id'] as int).toList();
+    } else if (response.statusCode == 403) {
+      throw Exception('Du er ikke autherized til denne funktion');
+    } else {
+      throw Exception('Forældre kunne ikke hentes');
+    }
+  }
 }

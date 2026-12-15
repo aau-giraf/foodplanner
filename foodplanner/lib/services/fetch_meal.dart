@@ -1,6 +1,8 @@
 import 'dart:developer' as developer;
 import 'dart:convert';
+import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/models/meal.dart';
+import 'package:foodplanner/models/packed_ingredient.dart';
 import 'package:http/http.dart' as http;
 import '../auth/auth_provider.dart';
 
@@ -62,6 +64,42 @@ class MealService {
     } catch (e) {
      developer.log('Error fetching meal data: $e');
       return null;
+    }
+  }
+
+  /// Returns all of one user's meals for a date, for a teacher or admin.
+  /// The backend's format here doesn't match Meal.fromJson, so each Meal is
+  /// built by hand with only its name, picture and ingredients.
+  Future<List<Meal>> fetchAllMealsTeacher(String date, int userId) async {
+    final jwtToken = await AuthProvider().retrieveToken();
+    final response = await http.get(
+      Uri.parse('$apiUrl/api/Meals/TeacherGetUserMeals/$date/$date/$userId'),
+      headers: <String, String>{
+        'Authorization': 'Bearer $jwtToken',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+      return data
+          .map((meal) => Meal(
+                name: meal['name'],
+                foodImageId: meal['image_id'],
+                ingredients: [
+                  for (final ingredient in meal['ingredients'])
+                    PackedIngredient(
+                      ingredient: Ingredient(
+                        name: ingredient['name'],
+                        foodImageId: ingredient['image_id'],
+                      ),
+                    ),
+                ],
+              ))
+          .toList();
+    } else if (response.statusCode == 403) {
+      throw Exception('Du er ikke autherized til denne funktion');
+    } else {
+      throw Exception('Madpakker kunne ikke hentes');
     }
   }
 }
