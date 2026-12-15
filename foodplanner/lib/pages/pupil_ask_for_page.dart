@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // "Be' om": where a pupil can ask for something for their lunch box.
-
+// The pupil drags lunch items from the row at the top into the box below.
 class PupilAskForPage extends StatefulWidget {
   final Meal? lunchBox;
 
@@ -18,38 +18,32 @@ class PupilAskForPage extends StatefulWidget {
   State<PupilAskForPage> createState() => _PupilAskForPageState();
 }
 
-
+// One lunch item: its picture and its name.
 typedef _LunchItem = ({int? foodImageId, String name});
 
 class _PupilAskForPageState extends State<PupilAskForPage> {
+  // Colours
   static const Color _backgroundColor = Color(0xFFFBF8F5);
   static const Color _textColor = Color(0xFF505050);
   static const Color _hintColor = Color(0xFF808080);
+  static const Color _titleColor = Color(0xFF000000);
+  static const Color _buttonTextColor = Color(0xFFFFFFFF);
 
   static const double _tileSize = 175;
-  static const double _tileGap = 39;
-  static const int _placeholderTileCount = 4;
 
-  static const double _gapBackToTiles = 87; 
-  static const double _gapTilesToTitle = 98; 
+  TextStyle get _tileTextStyle =>
+      GoogleFonts.lexend(fontSize: 24, color: _textColor);
 
-  static const double _boxMaxWidth = 607;
-  static const double _boxMaxHeight = 218;
-  static const double _boxTileGap = 20; // Between the tiles in the box
-
-  static const double _buttonWidth = 171; 
-  static const double _buttonHeight = 47;
-  static const double _buttonGap = 16; 
+  late final List<_LunchItem> _items = _loadLunchItems();
 
   final List<int> _requestedItems = [];
 
-
-  List<_LunchItem> get _lunchItems {
+  List<_LunchItem> _loadLunchItems() {
     final ingredients = widget.lunchBox?.ingredients ?? [];
 
     if (ingredients.isEmpty) {
       return List.generate(
-        _placeholderTileCount,
+        4,
         (_) => (foodImageId: null, name: 'Madvare'),
       );
     }
@@ -64,24 +58,22 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
 
   @override
   Widget build(BuildContext context) {
-    final items = _lunchItems;
-
     return Scaffold(
       backgroundColor: _backgroundColor,
       bottomNavigationBar: NavBar(currentPageIndex: 1),
       body: DefaultTextStyle(
-        style: GoogleFonts.lexend(fontSize: 24, color: _textColor),
+        style: _tileTextStyle,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(36, 36, 48, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BackLink(onTap: _goBack),
-              _buildGap(_gapBackToTiles),
-              _buildIngredientList(items),
-              _buildGap(_gapTilesToTitle),
+              _buildGap(87),
+              _buildIngredientList(),
+              _buildGap(98),
               _buildRequestTitle(),
-              _buildRequestRow(items),
+              _buildRequestRow(),
             ],
           ),
         ),
@@ -89,8 +81,6 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
     );
   }
 
-  // Empty space with the Figma height. On a smaller screen the space
-  // shrinks, so the page still fits above the nav bar.
   Widget _buildGap(double height) {
     return Flexible(child: SizedBox(height: height));
   }
@@ -99,11 +89,9 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
     GoRouter.of(context).pop();
   }
 
-  
-  Widget _buildIngredientList(List<_LunchItem> items) {
-    // Positions of the items that are not in the box.
+  Widget _buildIngredientList() {
     final shownItems = [
-      for (int index = 0; index < items.length; index++)
+      for (int index = 0; index < _items.length; index++)
         if (!_requestedItems.contains(index)) index,
     ];
 
@@ -115,63 +103,52 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
           scrollDirection: Axis.horizontal,
           itemCount: shownItems.length,
           itemBuilder: (context, position) =>
-              _buildDraggableTile(items, shownItems[position]),
-          separatorBuilder: (context, index) =>
-              const SizedBox(width: _tileGap),
+              _buildDraggableTile(shownItems[position]),
+          separatorBuilder: (context, position) => const SizedBox(width: 39),
         ),
       ),
     );
   }
 
-  Widget _buildDraggableTile(List<_LunchItem> items, int index) {
-    final tile = _buildTile(items[index]);
+  Widget _buildDraggableTile(int index) {
+    final tile = _buildTile(_items[index]);
 
     return Draggable<int>(
       data: index,
+      // A drag only starts when the finger moves up or down, so moving
+      // sideways still scrolls the row.
       affinity: Axis.vertical,
+      // The tile that follows the finger. It is drawn on top of the page,
+      // outside the page's text style, so the style is set again here.
       feedback: Material(
         color: Colors.transparent,
-        child: DefaultTextStyle(
-          style: GoogleFonts.lexend(fontSize: 24, color: _textColor),
-          child: tile,
-        ),
+        child: DefaultTextStyle(style: _tileTextStyle, child: tile),
       ),
-      // What is left in the row while dragging: an empty space, so the
-      // other tiles don't move.
       childWhenDragging: const SizedBox(width: _tileSize, height: _tileSize),
       child: tile,
     );
   }
 
-
   Widget _buildRequestTitle() {
     return Center(
       child: Text(
         'Be’ om',
-        style: GoogleFonts.lexend(fontSize: 30, color: Colors.black),
+        style: GoogleFonts.lexend(fontSize: 30, color: _titleColor),
       ),
     );
   }
 
-  // The box in the middle, with the "Færdig" button to the right of it.
-  // The two Expanded take the same width on each side, so the box stays
-  // in the middle of the page.
-  Widget _buildRequestRow(List<_LunchItem> items) {
+  Widget _buildRequestRow() {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end, // Button at the bottom
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         const Expanded(child: SizedBox()),
-        _buildRequestBox(items),
+        _buildRequestBox(),
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: _buttonGap,
-                bottom: _buttonGap,
-              ),
-              // Only shown when there is something in the box (as in Figma).
-              // FittedBox: on a narrow screen the button shrinks to fit.
+              padding: const EdgeInsets.only(left: 16, bottom: 16),
               child: _requestedItems.isEmpty
                   ? const SizedBox()
                   : FittedBox(
@@ -185,28 +162,13 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
     );
   }
 
-  Widget _buildDoneButton() {
-    return CustomButton(
-      text: 'Færdig',
-      customWidth: _buttonWidth,
-      customHeight: _buttonHeight,
-      textStyle: GoogleFonts.lexend(fontSize: 20, color: Colors.white),
-      // TODO: Decide what "Færdig" does. It does nothing for now.
-      onTab: () {},
-    );
-  }
-
-  // The box the lunch items are dragged into.
-  Widget _buildRequestBox(List<_LunchItem> items) {
+  Widget _buildRequestBox() {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: _boxMaxWidth,
-          maxHeight: _boxMaxHeight,
-        ),
+        constraints: const BoxConstraints(maxWidth: 607, maxHeight: 218),
         child: DragTarget<int>(
           onAcceptWithDetails: (details) => _addToRequest(details.data),
-          builder: (context, candidateItems, rejectedItems) {
+          builder: (context, _, __) {
             return Container(
               width: double.infinity,
               height: double.infinity,
@@ -215,7 +177,7 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
               ),
               child: _requestedItems.isEmpty
                   ? _buildRequestHint()
-                  : _buildRequestedItems(items),
+                  : _buildRequestedItems(),
             );
           },
         ),
@@ -233,8 +195,7 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
     );
   }
 
-
-  Widget _buildRequestedItems(List<_LunchItem> items) {
+  Widget _buildRequestedItems() {
     return Center(
       child: SizedBox(
         height: _tileSize,
@@ -246,17 +207,26 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
             final index = _requestedItems[position];
             return GestureDetector(
               onTap: () => _removeFromRequest(index),
-              child: _buildTile(items[index]),
+              child: _buildTile(_items[index]),
             );
           },
-          separatorBuilder: (context, position) =>
-              const SizedBox(width: _boxTileGap),
+          separatorBuilder: (context, position) => const SizedBox(width: 20),
         ),
       ),
     );
   }
 
-  // Each item can only be in the box once.
+  Widget _buildDoneButton() {
+    return CustomButton(
+      text: 'Færdig',
+      customWidth: 171,
+      customHeight: 47,
+      textStyle: GoogleFonts.lexend(fontSize: 20, color: _buttonTextColor),
+      // TODO: Decide what "Færdig" does. It does nothing for now.
+      onTab: () {},
+    );
+  }
+
   void _addToRequest(int index) {
     if (_requestedItems.contains(index)) return;
     setState(() {
@@ -270,9 +240,6 @@ class _PupilAskForPageState extends State<PupilAskForPage> {
     });
   }
 
-
-  // A square picture with the name at the bottom. Same size in the top row
-  // and in the box.
   Widget _buildTile(_LunchItem item) {
     return Container(
       width: _tileSize,
