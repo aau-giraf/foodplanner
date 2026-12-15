@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
@@ -10,20 +10,18 @@ import 'package:foodplanner/components/meal_box.dart';
 import 'package:foodplanner/components/nav_bar.dart';
 import 'package:foodplanner/components/titled_card.dart';
 import 'package:foodplanner/config/text_styles.dart';
-import 'package:foodplanner/models/ingredient.dart';
 import 'package:foodplanner/models/meal.dart';
-import 'package:foodplanner/models/packed_ingredient.dart';
 import 'package:foodplanner/models/pupil.dart';
 import 'package:foodplanner/models/user_roles.dart';
 import 'package:foodplanner/pages/pin_code.dart';
 import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/services/api_config.dart';
+import 'package:foodplanner/services/fetch_meal.dart';
 import 'package:foodplanner/services/meal_notifier.dart';
 import 'package:foodplanner/services/pupil_service.dart';
 import 'package:foodplanner/services/school_class_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -133,56 +131,31 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
   // 1. find the pupil's parents,
   // 2. get the parents' lunch boxes for today,
   // 3. pick the one with the pupil's name in it, e.g. "Sebastian's Madpakke".
-  // The backend's format doesn't match Meal.fromJson, so the Meal is built by hand.
   Future<void> _loadLunchBox(Pupil pupil) async {
     try {
-      final apiUrl = ApiConfig.baseUrl;
-      final token = await AuthProvider().retrieveToken();
-      final headers = {'Authorization': 'Bearer $token'};
+      final mealService = MealService(apiUrl: ApiConfig.baseUrl);
       final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
       //The pupil's parents.
-      final parentsResponse = await http.get(
-        Uri.parse('$apiUrl/api/Children/GetParentsByChildId/${pupil.pupilId}'),
-        headers: headers,
-      );
-      final parents = jsonDecode(parentsResponse.body) as List;
+      final parentIds = await pupilService.getParentIdsByPupilId(pupil.pupilId);
 
       //The parents' lunch boxes for today.
-      final meals = [];
-      for (final parent in parents) {
-        final mealsResponse = await http.get(
-          Uri.parse(
-              '$apiUrl/api/Meals/TeacherGetUserMeals/$today/$today/${parent['id']}'),
-          headers: headers,
-        );
-        meals.addAll(jsonDecode(mealsResponse.body) as List);
+      final meals = <Meal>[];
+      for (final parentId in parentIds) {
+        meals.addAll(await mealService.fetchAllMealsTeacher(today, parentId));
       }
 
       //The one with the pupil's name in it.
       final firstName = pupil.firstName.toLowerCase();
       final meal = meals
-          .where((m) => (m['name'] as String).toLowerCase().contains(firstName))
+          .where((m) => m.name.toLowerCase().contains(firstName))
           .firstOrNull;
       if (meal == null || !mounted) return;
 
-      setState(() {
-        _lunchBox = Meal(
-          name: meal['name'],
-          foodImageId: meal['image_id'],
-          ingredients: [
-            for (final ingredient in meal['ingredients'])
-              PackedIngredient(
-                ingredient: Ingredient(
-                  name: ingredient['name'],
-                  foodImageId: ingredient['image_id'],
-                ),
-              ),
-          ],
-        );
-      });
-    } catch (_) {
+      setState(() => _lunchBox = meal);
+    } catch (e) {
       // Something went wrong: keep showing the placeholders.
+      developer.log('Could not load lunch box: $e');
     }
   }
 
