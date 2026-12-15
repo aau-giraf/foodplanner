@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/button.dart';
-import 'package:foodplanner/components/nav_bar.dart';
-import 'package:foodplanner/components/settings_widget.dart';
+import 'package:foodplanner/components/navBar.dart';
+import 'package:foodplanner/components/settingsWidget.dart';
 import 'package:foodplanner/config/colors.dart';
 import 'package:foodplanner/config/text_styles.dart';
 import 'package:flutter_advanced_switch/flutter_advanced_switch.dart';
@@ -44,8 +44,10 @@ class _SettingsPage extends State<Settings> {
               itemPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               sliderColor: AppColors.primary,
               sliderOffset: 0,
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-              backgroundColor: AppColors.lightSecondary),
+              decoration: BoxDecoration(
+                color: AppColors.lightSecondary,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              )),
         },
         {
           'title': "Notifikationer",

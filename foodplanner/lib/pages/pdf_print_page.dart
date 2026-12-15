@@ -4,7 +4,7 @@ import 'package:foodplanner/services/api_config.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:foodplanner/services/pdf_service.dart';
 import 'package:pdf/pdf.dart';
-import 'package:foodplanner/components/nav_bar.dart';
+import 'package:foodplanner/components/navBar.dart';
 
 class PdfPrintPage extends StatefulWidget {
   //final List<String> tags; (implement once katologe page is up and running)
