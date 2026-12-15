@@ -7,10 +7,8 @@ import 'package:foodplanner/routes/paths.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// "Show Lunchbox": the photo of a pupil's lunch box and what is in it.
-///
-/// Opened from "Vis indhold" on the pupil page, which hands over the
-/// lunch box. If there is none, placeholders are shown.
+// "Show Lunchbox": the photo of a pupil's lunch box and what is in it.
+
 class PupilLandingPageSeMadpakke extends StatelessWidget {
   final Meal? lunchBox;
 
@@ -37,7 +35,6 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(36, 40, 48, 40),
           child: Stack(
             children: [
-              // Left and middle: back link, lunch box photo, ingredients.
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -49,10 +46,9 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
                 ],
               ),
 
-              // Top right: the two orange buttons.
               Align(
                 alignment: Alignment.topRight,
-                child: _buildActionButtons(),
+                child: _buildActionButtons(context),
               ),
             ],
           ),
@@ -61,8 +57,6 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
     );
   }
 
-  /// Back to the pupil page. If the page was opened directly
-  /// (nothing to go back to), go to the student list instead.
   void _goBack(BuildContext context) {
     final router = GoRouter.of(context);
     if (router.canPop()) {
@@ -72,10 +66,6 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // LUNCH BOX PHOTO
-  // ---------------------------------------------------------------------------
-
   /// The parent's photo of the lunch box, or a placeholder if there is none.
   Widget _buildLunchBoxPhoto() {
     final photoId = lunchBox?.foodImageId;
@@ -84,8 +74,6 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
       aspectRatio: 490 / 460, // Figma proportions
       child: Container(
         decoration: BoxDecoration(border: Border.all(color: _textColor)),
-        // FoodImage shows its own placeholder if there is no photo,
-        // while loading, or if loading fails.
         child: FoodImage(
           foodImageId: photoId,
           width: double.infinity,
@@ -96,10 +84,7 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // INGREDIENT TILES
-  // ---------------------------------------------------------------------------
-
+ 
   /// One tile per item in the lunch box. Without a lunch box (or with an
   /// empty one), placeholder tiles are shown instead.
   Widget _buildIngredientTiles() {
@@ -155,19 +140,20 @@ class PupilLandingPageSeMadpakke extends StatelessWidget {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // BUTTONS
-  // ---------------------------------------------------------------------------
 
-  /// "Tilføj madvare" and "Be' om", centred under each other.
-  Widget _buildActionButtons() {
+  // "Tilføj madvare" and "Be' om", centred under each other.
+  Widget _buildActionButtons(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // TODO: Decide where these buttons lead.
+        // TODO: Decide where "Tilføj madvare" leads.
         _buildOrangeButton(text: 'Tilføj madvare', width: 252, onTap: () {}),
         const SizedBox(height: 14),
-        _buildOrangeButton(text: 'Be’ om', width: 150, onTap: () {}),
+        _buildOrangeButton(
+          text: 'Be’ om',
+          width: 150,
+          onTap: () => GoRouter.of(context).push('/be-om', extra: lunchBox),
+        ),
       ],
     );
   }

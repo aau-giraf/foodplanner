@@ -81,7 +81,13 @@ class _PupilLandingPageMadpakkeState extends State<PupilLandingPageMadpakke> {
     }
 
     // Step 4: Load today's meal for this pupil.
-    setState(() => _mealFuture = _loadTodaysMeal());
+    // Start the loading first, then store it. setState must not get
+    // a Future back, so its body is in { } instead of using =>.
+    final mealFuture = _loadTodaysMeal();
+    if (!mounted) return;
+    setState(() {
+      _mealFuture = mealFuture;
+    });
   }
 
   /// Returns the pupil to show, depending on who is logged in.

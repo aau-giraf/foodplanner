@@ -65,9 +65,9 @@ class FoodImage extends StatelessWidget {
         return AssetImage(imageUrl);
       }
 
-    if (tempImageUrl.startsWith('data:')) {                                      // NEW
-        final base64Data = tempImageUrl.substring(tempImageUrl.indexOf(',') + 1);  // NEW
-        return MemoryImage(base64Decode(base64Data));                              // NEW
+    if (tempImageUrl.startsWith('data:')) {                                      
+        final base64Data = tempImageUrl.substring(tempImageUrl.indexOf(',') + 1);  
+        return MemoryImage(base64Decode(base64Data));                              
       }
 
 
