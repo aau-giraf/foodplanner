@@ -59,7 +59,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
           Expanded(//LEFT
             child: Column(
               children:[
-                Text('Piktogram Katalog', style: GoogleFonts.lexend(fontSize: 40)),
+                Text('Piktogram Katalog', style: GoogleFonts.lexend(fontSize: 40, color: Color(0xFF505050))),
                 Container(
                   width: 368,
                   height: 1,
@@ -68,7 +68,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                   ),
                 ),
                 SizedBox(height: 27),
-                Text('Piktogrammer til print', style: GoogleFonts.lexend(fontSize: 40)),
+                Text('Piktogrammer til print', style: GoogleFonts.lexend(fontSize: 40, color: Color(0xFF505050))),
                 SizedBox(height: 85,),
                 Column(
                   children: [
@@ -77,14 +77,14 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                         SizedBox(
                           width: 360,
                           child:
-                        Text('Piktogram størrelse:', style: GoogleFonts.lexend(fontSize: 28))),
+                        Text('Piktogram størrelse:', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                         SizedBox(width: 10),
                         DropdownButton<int>(
                           value: selectedSize,
                           items: [
-                            DropdownMenuItem(value: 1, child: Text('1x1',style: GoogleFonts.lexend(fontSize: 28))),
-                            DropdownMenuItem(value: 2, child: Text('2x2',style: GoogleFonts.lexend(fontSize: 28))),
-                            DropdownMenuItem(value: 3, child: Text('3x3',style: GoogleFonts.lexend(fontSize: 28))),
+                            DropdownMenuItem(value: 1, child: Text('1x1',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
+                            DropdownMenuItem(value: 2, child: Text('2x2',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
+                            DropdownMenuItem(value: 3, child: Text('3x3',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                             ],
                             onChanged: (value) {if (value != null) {setState(() => selectedSize = value);}},
                             )
@@ -95,7 +95,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                     SizedBox(
                       width: 360,
                       child:
-                        Text('Piktogram med tekst:', style: GoogleFonts.lexend(fontSize: 28))),
+                        Text('Piktogram med tekst:', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                         SizedBox(width: 10),
                           IconButton(
                             onPressed: () => setState(()=> includeText = !includeText),
@@ -118,9 +118,9 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                         DropdownButton<String>(
                           value: papirSize,
                           items: [
-                            DropdownMenuItem(value: 'A5', child: Text('A5', style: GoogleFonts.lexend(fontSize: 28),)),
-                            DropdownMenuItem(value: 'A4', child: Text('A4', style: GoogleFonts.lexend(fontSize: 28),)),
-                            DropdownMenuItem(value: 'A3', child: Text('A3', style: GoogleFonts.lexend(fontSize: 28),)),
+                            DropdownMenuItem(value: 'A5', child: Text('A5', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
+                            DropdownMenuItem(value: 'A4', child: Text('A4', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
+                            DropdownMenuItem(value: 'A3', child: Text('A3', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
                             ],
                             onChanged: (value) {if (value != null){setState(() => papirSize = value);}},
                             )],),                            

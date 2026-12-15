@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/loading_animation.dart';
 import 'package:foodplanner/components/nav_bar.dart';
+import 'package:foodplanner/models/pictogram.dart';
 import 'package:foodplanner/pages/add_meal_form_page.dart';
 import 'package:foodplanner/pages/create_pupil_page.dart';
 import 'package:foodplanner/pages/feedback_chat_page.dart';
@@ -13,6 +14,8 @@ import 'package:foodplanner/pages/landing_page_children_madpakke.dart';
 import 'package:foodplanner/pages/landing_page_guardian.dart';
 import 'package:foodplanner/pages/landing_page_teacher.dart';
 import 'package:foodplanner/pages/pdf_print_page.dart';
+import 'package:foodplanner/pages/pictogram_detail_page.dart';
+import 'package:foodplanner/pages/pictogram_page.dart';
 import 'package:foodplanner/pages/settings/settings.dart';
 import 'package:foodplanner/pages/meal_list_page.dart';
 import 'package:foodplanner/pages/profile_page.dart';
@@ -105,6 +108,20 @@ final router = GoRouter(
     GoRoute(
       path: '/print',
       builder: (context, state) => PdfPrintPage(),
+    ),
+    GoRoute(
+      path: '/pictogram-catalog',
+      builder: (context, state) => PictogramPage(),
+    ),
+    GoRoute (
+      path: '/pictogram-catalog/detail',
+      builder: (context, state) {
+        final args = state.extra as Map<String, Object>;
+        return PictogramDetailPage(
+          pictogram: args['pictogram'] as Pictogram,
+          printJob: args['printJob'] as List<Pictogram>,
+        );
+      }
     ),
 
     //no need for wildcard handling as flutter already does it
