@@ -161,30 +161,23 @@ class LoginPageState extends State<LoginPage> {
       body: Center(
         child: Column(
           children: [
-            SizedBox(
-              height: 150,
-            ),
+            // empty sized boxes have been used for spacing in the application. This is honestly just lazy but it works...
+            SizedBox(height: 150), // Spacing
             
-            Container(
-              child: Image(image: AssetImage('assets/images/logo.png'),
-              width: 112, height: 112)
-            ),
+            Container(child: Image(image: AssetImage('assets/images/logo.png'), width: 112, height: 112)), // Main GIRAF Logo
 
             Text('Egebakken', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff000000))),
 
             Text('GIRAF', style: GoogleFonts.lexend (fontSize: 40, color: Color(0xff000000))),
             
             Container( // following container is where all the functionality of the page is stored
-              width: 754.0,
-              height: 433.61,
+              width: 754.0, height: 433.61,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: Color(0xffF5F5F5),
                 boxShadow: [BoxShadow (
                   color: Color.fromRGBO(0, 0, 0, 0.250),
-                  offset: const Offset(
-                    0, 4,
-                  ),
+                  offset: const Offset(0, 4),
                   blurRadius: 4.0
                 )],
               ),
@@ -195,43 +188,100 @@ class LoginPageState extends State<LoginPage> {
                     child: Text('Log ind', style: GoogleFonts.lexend(fontSize: 32)),
                   ),
 
-                  SizedBox(height: 0),
+                  SizedBox(height: 0), // Spacing
 
                   // Mangler korrekt padding for text fields
                   SizedBox(
                     width: 303,
                     height: 32,
-                    child: TextField( // Mangler det der ligge ikon for den mand der
+                    child: TextField(
+                      
+                       // Mangler det der ligge ikon for den mand der
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: Color(0xffEEEEEE),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12) 
-                        ),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        
                         hintText: 'Brugernavn',
-                        hintStyle: GoogleFonts.lexend(fontSize: 15,
-                        )
+                        hintStyle: GoogleFonts.lexend(fontSize: 15),
+
+                        // Makes the minimum constraints of prefixIcon smaller since default is 48px by 48px
+                        prefixIconConstraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+                        isDense: true,
+
+                        prefixIcon: Padding(
+                          padding: EdgeInsetsGeometry.fromLTRB(13, 6, 11, 7),
+                          child: Image (image: AssetImage ('assets/images/usernameIcon.png'), width: 18, height: 19,),
+                        ),
                       ),
                     ),
                   ),
                   
-                  SizedBox(height: 16),
+                  SizedBox(height: 16), // Spacing
 
-                  SizedBox(
+                  Container(
+                    width: 303, height:32,
+                    constraints: BoxConstraints(maxWidth: 303, maxHeight: 32),
+                    
+                    decoration: BoxDecoration(
+                      color:  Color(0xffEEEEEEE),
+                      borderRadius: BorderRadius.circular(12),
+                      border: BoxBorder.all(color: Color(0xffD0CFCF))
+                    ),
+
+                    child: Row (crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      SizedBox(width:13), // spacing
+                      Image (image: AssetImage('assets/images/passwordIcon.png'), width: 16, height: 20),
+                      
+                      Expanded (
+                        child: TextField(
+                          textAlignVertical: TextAlignVertical(y: 1),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintText: 'Kodeord',
+                            hintStyle: GoogleFonts.lexend(fontSize:15),
+                            filled: false,
+
+                            prefixIconConstraints: const BoxConstraints(minHeight: 15, minWidth: 15),
+                          )
+                        ),
+                      )
+                    ],),
+                  ),
+                  
+                  /*Container(
                     width: 303,
                     height: 32,
-                    child: TextField( // skal lige have det der låseikon ind et sted her
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Color(0xffEEEEEE),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)
-                        ),
-                        hintText: 'Kodeord',
-                        hintStyle: GoogleFonts.lexend(fontSize: 15),
-                      ),
+                    decoration: BoxDecoration(
+                      color: Color(0xffEEEEEEE)
                     ),
-                  ),
+
+                    child: Row (children: [
+                      //Image (image: AssetImage('assets/images/passwordIcon.png'), width: 16, height: 20),
+                      TextField(
+                        
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Color(0xffEEEEEE),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          hintText: 'Kodeord',
+                          hintStyle: GoogleFonts.lexend(fontSize: 15),
+
+                          // Makes the minimum constraints of prefixIcon smaller since default is 48px by 48px
+                          prefixIconConstraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+                          isDense: true,
+
+                          // Lock icon for the password text field
+                          /*prefixIcon: Padding(
+                            padding: EdgeInsetsGeometry.fromLTRB(14, 4, 12, 8),
+                            child: Image(image: AssetImage('assets/images/passwordIcon.png'), width:16, height:20,)
+                          ), */
+                        ),
+                      ),
+                    ])
+                  ),*/
 
                   SizedBox(height: 30),
                   
