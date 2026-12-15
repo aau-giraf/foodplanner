@@ -43,11 +43,7 @@ dependencies:
     flutter_advanced_segment: ^3.0.2
     http_parser: ^4.0.2
     flutter_dotenv: ^5.2.1
-<<<<<<< HEAD
     google_fonts: ^8.2.1
-=======
-    google_fonts: 
->>>>>>> bc1b283 (Visual update to the login and signup pages)
 
 dev_dependencies:
     flutter_test:
@@ -62,18 +58,11 @@ dev_dependencies:
 flutter:
     uses-material-design: true
     assets:
-<<<<<<< HEAD
         - assets/images/logo.png
         - assets/images/739249.png
-=======
         - assets/images/
-<<<<<<< HEAD
->>>>>>> c3916de (First initial push of updated login page)
         - .env
     fonts:
         - family: Lexend
         - fonts:
             - asset: foodplanner/fonts/Lexend-VariableFont_wght.ttf
-=======
-        - .env
->>>>>>> bc1b283 (Visual update to the login and signup pages)

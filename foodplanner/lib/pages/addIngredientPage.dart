@@ -3,17 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/button.dart';
-<<<<<<< HEAD
-import 'package:foodplanner/components/image.dart';
-import 'package:foodplanner/components/loading_animation.dart';
-import 'package:foodplanner/components/search_field.dart';
-=======
 import 'package:foodplanner/components/customCheckbox.dart';
 import 'package:foodplanner/components/image.dart';
 import 'package:foodplanner/components/loadingAnimation.dart';
 import 'package:foodplanner/components/searchField.dart';
 import 'package:foodplanner/components/settingsWidget.dart';
->>>>>>> 60d9828 (less vibecase and some initial routing fix)
 import 'package:foodplanner/config/colors.dart';
 import 'package:foodplanner/config/text_styles.dart';
 import 'package:foodplanner/models/ingredient.dart';
