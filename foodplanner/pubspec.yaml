@@ -60,4 +60,9 @@ flutter:
     assets:
         - assets/images/logo.png
         - assets/images/739249.png
+        - assets/images/
         - .env
+    fonts:
+        - family: Lexend
+        - fonts:
+            - asset: foodplanner/fonts/Lexend-VariableFont_wght.ttf

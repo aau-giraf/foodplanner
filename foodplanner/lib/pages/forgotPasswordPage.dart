@@ -31,7 +31,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Color(0xffFBF8F5),
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
