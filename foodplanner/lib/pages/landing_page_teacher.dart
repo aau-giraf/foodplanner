@@ -17,6 +17,8 @@ import 'package:foodplanner/components/button.dart';
 import 'package:foodplanner/models/user.dart' as model;
 import 'package:foodplanner/services/user_service.dart';
 import 'package:foodplanner/models/user_roles.dart';
+import 'package:foodplanner/services/pupil_service.dart';
+import 'package:foodplanner/services/school_class_service.dart';
 
 class TeacherLandingPage extends StatefulWidget {
   const TeacherLandingPage({super.key});
