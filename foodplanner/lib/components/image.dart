@@ -30,6 +30,12 @@ class FoodImage extends StatelessWidget {
                   width: width,
                   height: height,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                    imageUrl,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.cover,
+                  ),
                 ));
           } else {
             return ClipRRect(

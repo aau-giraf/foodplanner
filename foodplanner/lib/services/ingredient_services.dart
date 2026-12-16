@@ -9,7 +9,7 @@ class IngredientServices {
 
   IngredientServices({required this.apiUrl});
 
-  Future<Ingredient> fetchIngredient(
+  Future<Ingredient?> fetchIngredient(
       http.Client client, AuthProvider authProvider, int id) async {
     final token = await authProvider.retrieveToken();
 
@@ -20,11 +20,11 @@ class IngredientServices {
         'Authorization': 'Bearer $token',
       },
     );
-
+    if (response.statusCode == 404){return null;}
     if (response.statusCode == 200) {
       return Ingredient.fromJson(jsonDecode(response.body));
     } else {
-      throw Exception('Failed to load ingredient');
+      throw Exception('Failed to load ingredient, HTTP: ${response.statusCode}, ${response.reasonPhrase}, body: ${response.body}');
     }
   }
 

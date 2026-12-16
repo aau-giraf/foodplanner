@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/loadingAnimation.dart';
 import 'package:foodplanner/components/navBar.dart';
+import 'package:foodplanner/models/pictogram.dart';
 import 'package:foodplanner/pages/addMealFormPage.dart';
 import 'package:foodplanner/pages/createPupilPage.dart';
 import 'package:foodplanner/pages/feedbackChatPage.dart';
@@ -12,6 +13,9 @@ import 'package:foodplanner/pages/homePage.dart';
 import 'package:foodplanner/pages/landingPageChildrenMadpakke.dart';
 import 'package:foodplanner/pages/landingPageGuardian.dart';
 import 'package:foodplanner/pages/landingPageTeacher.dart';
+import 'package:foodplanner/pages/pdf_print_page.dart';
+import 'package:foodplanner/pages/pictogram_detail_page.dart';
+import 'package:foodplanner/pages/pictogram_page.dart';
 import 'package:foodplanner/pages/settings/settings.dart';
 import 'package:foodplanner/pages/mealListPage.dart';
 import 'package:foodplanner/pages/profilePage.dart';
@@ -20,7 +24,7 @@ import 'package:foodplanner/routes/paths.dart';
 import 'package:foodplanner/models/user_roles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:foodplanner/pages/pdf_print_page.dart';
+
 
 import '../pages/loginPage.dart';
 import '../pages/unauthorizedPage.dart';
@@ -104,7 +108,21 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/print',
-      builder: (context, state) => PdfPrintPage(),
+      builder: (context, state) => PdfPrintPage(printJob: state.extra as List<Pictogram>),
+    ),
+    GoRoute(
+      path: '/pictogram-catalog',
+      builder: (context, state) => PictogramPage(),
+    ),
+    GoRoute (
+      path: '/pictogram-catalog/detail',
+      builder: (context, state) {
+        final args = state.extra as Map<String, Object>;
+        return PictogramDetailPage(
+          pictogram: args['pictogram'] as Pictogram,
+          printJob: args['printJob'] as List<Pictogram>,
+        );
+      }
     ),
 
     //no need for wildcard handling as flutter already does it

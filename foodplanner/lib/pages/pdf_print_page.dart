@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
+import 'package:foodplanner/models/pictogram.dart';
 import 'package:foodplanner/services/api_config.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:foodplanner/services/pdf_service.dart';
@@ -7,13 +8,13 @@ import 'package:pdf/pdf.dart';
 import 'package:foodplanner/components/navBar.dart';
 
 class PdfPrintPage extends StatefulWidget {
-  //final List<String> tags; (implement once katologe page is up and running)
 
   const PdfPrintPage({
     super.key,
-    //required this.tags (implement once katologe page is up and running)
+    required this.printJob,
   });
   
+  final List<Pictogram> printJob;
 
   @override
   _PdfPrintPageState createState() => _PdfPrintPageState();
@@ -24,7 +25,6 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
   int selectedSize = 1;
   bool includeText = false;
   String papirSize = 'A4';
-  List<String>tags = [];
   final authProvider = AuthProvider();
   PdfPageFormat papirFormat = PdfPageFormat.a4;
 
@@ -32,7 +32,11 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
     papirFormat = papirSize == 'A5' ? PdfPageFormat.a5 
                 : papirSize == 'A3' ? PdfPageFormat.a3 
                 : PdfPageFormat.a4;
-    await createPdf(tags, selectedSize, papirFormat, authProvider);
+    await createPdf(
+      widget.printJob.expand((pictogram) => pictogram.tags).cast<Pictogram>().toList(),
+      selectedSize,
+      papirFormat,
+      authProvider);
   }
 
 
@@ -59,7 +63,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
           Expanded(//LEFT
             child: Column(
               children:[
-                Text('Piktogram Katalog', style: GoogleFonts.lexend(fontSize: 40)),
+                Text('Piktogram Katalog', style: GoogleFonts.lexend(fontSize: 40, color: Color(0xFF505050))),
                 Container(
                   width: 368,
                   height: 1,
@@ -68,7 +72,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                   ),
                 ),
                 SizedBox(height: 27),
-                Text('Piktogrammer til print', style: GoogleFonts.lexend(fontSize: 40)),
+                Text('Piktogrammer til print', style: GoogleFonts.lexend(fontSize: 40, color: Color(0xFF505050))),
                 SizedBox(height: 85,),
                 Column(
                   children: [
@@ -77,14 +81,14 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                         SizedBox(
                           width: 360,
                           child:
-                        Text('Piktogram størrelse:', style: GoogleFonts.lexend(fontSize: 28))),
+                        Text('Piktogram størrelse:', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                         SizedBox(width: 10),
                         DropdownButton<int>(
                           value: selectedSize,
                           items: [
-                            DropdownMenuItem(value: 1, child: Text('1x1',style: GoogleFonts.lexend(fontSize: 28))),
-                            DropdownMenuItem(value: 2, child: Text('2x2',style: GoogleFonts.lexend(fontSize: 28))),
-                            DropdownMenuItem(value: 3, child: Text('3x3',style: GoogleFonts.lexend(fontSize: 28))),
+                            DropdownMenuItem(value: 1, child: Text('1x1',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
+                            DropdownMenuItem(value: 2, child: Text('2x2',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
+                            DropdownMenuItem(value: 3, child: Text('3x3',style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                             ],
                             onChanged: (value) {if (value != null) {setState(() => selectedSize = value);}},
                             )
@@ -95,7 +99,7 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                     SizedBox(
                       width: 360,
                       child:
-                        Text('Piktogram med tekst:', style: GoogleFonts.lexend(fontSize: 28))),
+                        Text('Piktogram med tekst:', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)))),
                         SizedBox(width: 10),
                           IconButton(
                             onPressed: () => setState(()=> includeText = !includeText),
@@ -118,9 +122,9 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
                         DropdownButton<String>(
                           value: papirSize,
                           items: [
-                            DropdownMenuItem(value: 'A5', child: Text('A5', style: GoogleFonts.lexend(fontSize: 28),)),
-                            DropdownMenuItem(value: 'A4', child: Text('A4', style: GoogleFonts.lexend(fontSize: 28),)),
-                            DropdownMenuItem(value: 'A3', child: Text('A3', style: GoogleFonts.lexend(fontSize: 28),)),
+                            DropdownMenuItem(value: 'A5', child: Text('A5', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
+                            DropdownMenuItem(value: 'A4', child: Text('A4', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
+                            DropdownMenuItem(value: 'A3', child: Text('A3', style: GoogleFonts.lexend(fontSize: 28, color: Color(0xFF505050)),)),
                             ],
                             onChanged: (value) {if (value != null){setState(() => papirSize = value);}},
                             )],),                            
