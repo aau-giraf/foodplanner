@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
-import 'package:foodplanner/components/search_field.dart';
+import 'package:foodplanner/components/searchField.dart';
 import 'package:foodplanner/models/pictogram.dart';
 import 'package:foodplanner/services/api_config.dart';
 import 'package:foodplanner/services/pictogram_service.dart';

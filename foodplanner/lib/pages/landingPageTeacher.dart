@@ -4,6 +4,8 @@ import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
 import 'package:foodplanner/components/searchField.dart';
 import 'package:foodplanner/components/settingsWidget.dart';
+import 'package:foodplanner/services/pupil_service.dart';
+import 'package:foodplanner/services/school_class_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:foodplanner/api/openapi/lib/api.dart';
 import 'package:foodplanner/services/api_config.dart';
