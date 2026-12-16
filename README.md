@@ -1,20 +1,19 @@
 # GIRAF Foodplanner
 
-GIRAF Foodplanner is a Flutter-based application designed to streamline meal planning. The app integrates a Flutter frontend with an ASP.NET backend connected to a PostgreSQL database. This project is part of the GIRAF ecosystem and is optimized for iOS devices.
+GIRAF Foodplanner is a Flutter-based application designed to streamline meal planning and meal time preparation for both teachers and parent. The app integrates seamlessly into the GIRAF Core ecosystem via the ASP.NET backend which hosts both Foodplanner and GIRAF Core related data.
 
 ## Features
 
-- **User Roles**: Customizable roles like teacher or parent for tailored experiences.
+- **User Roles**: Unique role based authentication and access system, such that teachers and parents have their own pages all within the same system.
 - **Meal Planning**: Create, edit, and manage daily meal plans.
-- **Responsive Design**: Optimized for iOS devices, particularly iPhones.
-- **Backend Integration**: Powered by an ASP.NET backend connected to a PostgreSQL database.
+- **Automatic PDF Creation**: Easily create PDF's of pictograms for meal time. 
+- **Backend Integration**: Powered by an ASP.NET backend connected and working in tandem with the GIRAF Core ecosystem
 
 ## Technologies Used
 
 - **Frontend**: Flutter
-- **Backend**: ASP.NET
+- **Backend**: ASP.NET Version 10
 - **Database**: PostgreSQL
-- **Image Database**: Minio
 - **Build Tools**: Xcode (for iOS development)
 
 ## Project Structure
