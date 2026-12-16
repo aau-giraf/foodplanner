@@ -53,7 +53,7 @@ class _NavBarState extends State<NavBar> {
     setState(() => widget.currentPageIndex = index);
 
     final routes = isTeacher
-        ? ['/feedback', '/print', '/teacher', '/profile', '/settings']
+        ? ['/feedback', '/pictogram-catalog', '/teacher', '/profile', '/settings']
         : ['/', '/profile', '/profile', '/settings'];
     if (index >= 0 && index < routes.length) {
       GoRouter.of(context).go(routes[index]);
@@ -72,7 +72,7 @@ class _NavBarState extends State<NavBar> {
         if (!snapshot.hasData) return const SizedBox.shrink();
 
         final isTeacher = snapshot.data?.hasRole(Role.teacher) ?? false;
-        final isPictogramPage = GoRouterState.of(context).uri.path == '/print';
+        final isPictogramPage = GoRouterState.of(context).uri.path == '/pictogram-catalog';
         final selectedIndex = isPictogramPage
             ? (isTeacher ? 1 : 0)
             : isTeacher
