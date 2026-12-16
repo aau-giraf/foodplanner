@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foodplanner/auth/auth_provider.dart';
+import 'package:foodplanner/models/pictogram.dart';
 import 'package:foodplanner/services/api_config.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:foodplanner/services/pdf_service.dart';
@@ -7,13 +8,13 @@ import 'package:pdf/pdf.dart';
 import 'package:foodplanner/components/nav_bar.dart';
 
 class PdfPrintPage extends StatefulWidget {
-  //final List<String> tags; (implement once katologe page is up and running)
 
   const PdfPrintPage({
     super.key,
-    //required this.tags (implement once katologe page is up and running)
+    required this.printJob,
   });
   
+  final List<Pictogram> printJob;
 
   @override
   _PdfPrintPageState createState() => _PdfPrintPageState();
@@ -24,7 +25,6 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
   int selectedSize = 1;
   bool includeText = false;
   String papirSize = 'A4';
-  List<String>tags = [];
   final authProvider = AuthProvider();
   PdfPageFormat papirFormat = PdfPageFormat.a4;
 
@@ -32,7 +32,11 @@ class _PdfPrintPageState extends State<PdfPrintPage>{
     papirFormat = papirSize == 'A5' ? PdfPageFormat.a5 
                 : papirSize == 'A3' ? PdfPageFormat.a3 
                 : PdfPageFormat.a4;
-    await createPdf(tags, selectedSize, papirFormat, authProvider);
+    await createPdf(
+      widget.printJob.expand((pictogram) => pictogram.tags).cast<Pictogram>().toList(),
+      selectedSize,
+      papirFormat,
+      authProvider);
   }
 
 

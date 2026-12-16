@@ -36,30 +36,39 @@ static const int columnsVisible = 7;
 final tileWidth = (viewportWidth - gap * (columnsVisible -1)) / columnsVisible;
 
   @override
-  Future<void> initState() async {
+  initState() {
     super.initState();
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    authProvider.loadFromStorage().then((_) {
-      authProvider.retrieveToken().then((token) {
-        userService.fetchLoggedInUser().then((userData) {
-          setState(() {
-            _user = userData;
-          });
-        });
-      });
-    });
-
-    majorPictograms = await fetchMajorPictograms(authProvider);
-    majorPictograms.add(
-      Pictogram(id: 1, name: 'Æble', imageId: 1, tags: ['whole']),
-    );
-    filteredPictograms = [];
-    allPictograms = await fetchAllPictograms(authProvider);
-    allPictograms.addAll([
-      Pictogram(id: 1, name: 'Æble', imageId: 1, tags: ['whole']),
-      Pictogram(id: 2, name: 'Æble', imageId: 2, tags: ['sliced'])
-      ]);//TESTING, remove for release
+    _loadPictograms(authProvider);
   }
+
+String? _loadError;
+
+Future<void> _loadPictograms(AuthProvider authProvider) async {
+  try {
+  final major = await fetchMajorPictograms(authProvider);
+  final all = await fetchAllPictograms(authProvider);
+  
+
+  if (!mounted) return;
+
+  setState(() {
+    majorPictograms = major as List<Pictogram>;
+    allPictograms = all as List<Pictogram>;
+    filteredPictograms = majorPictograms;
+  });
+  } catch (error, stackTrace){
+    debugPrint('Failed to load pictograms: $error');
+    debugPrintStack(stackTrace: stackTrace);
+
+    if (!mounted) return;
+
+    setState(() {
+      _loadError = 'Kunne ikke loade piktogrammer, prøv igen';
+    });
+  }
+}
+
 
 void _filterPictograms(String query) {
   final normalizedQuery = query.trim().toLowerCase();
@@ -171,7 +180,9 @@ void _filterPictograms(String query) {
                   SizedBox(
                     width: viewportWidth,
                     height: viewportHeight,
-                    child: GridView.builder(
+                    child: _loadError != null
+                      ? Center(child: Text(_loadError!))
+                      : GridView.builder(
                       scrollDirection: Axis.horizontal,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,

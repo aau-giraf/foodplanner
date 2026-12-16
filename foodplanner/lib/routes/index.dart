@@ -107,7 +107,7 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/print',
-      builder: (context, state) => PdfPrintPage(),
+      builder: (context, state) => PdfPrintPage(printJob: state.extra as List<Pictogram>),
     ),
     GoRoute(
       path: '/pictogram-catalog',

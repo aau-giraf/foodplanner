@@ -7,11 +7,12 @@ import 'package:google_fonts/google_fonts.dart';
 class PictogramDetailPage extends StatefulWidget{
   const PictogramDetailPage({
     super.key, 
-    required Pictogram pictogram, 
-    required List<Pictogram> printJob
+    required this.pictogram, 
+    required this.printJob
   });
 
-  get pictogram => null;
+  final Pictogram pictogram;
+  final List<Pictogram> printJob;
 
   @override
   _PictogramDetailPageState createState() => _PictogramDetailPageState();
@@ -73,7 +74,9 @@ final List<Pictogram> additions = [];
                     }, 
                     label: Text('Tilføj og Vælg Flere', style: GoogleFonts.lexend(fontSize: 28))),
                   ElevatedButton.icon(
-                    onPressed: ,
+                    onPressed: (){
+                      context.push('/print', extra: widget.printJob);
+                    },
                     label: Text('Print Nu', style: GoogleFonts.lexend(fontSize: 28))
                   )
                 ],
