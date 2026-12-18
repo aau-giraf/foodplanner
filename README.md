@@ -94,6 +94,12 @@ To run **page_tests**
 To run **service_tests** run
 `flutter test test/service_tests`
 
+# Style Guide
+Please make sure all additions follow the style guide:
+- Files: camalCase (Example: ```landingPage.dart```)
+- Classes: PascalCase (Example: ```TeacherLandingPage```)
+- Methods: camalCase (Example: ```createState()```)
+- Variables: camalCase (Example: ```selectedStudents```)
 
 # Contributing
 Contributions are welcome! Follow these steps:
